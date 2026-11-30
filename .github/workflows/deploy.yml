@@ -26,7 +26,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: harmonia-web/.nvmrc
           cache: npm
           cache-dependency-path: harmonia-web/package-lock.json
 

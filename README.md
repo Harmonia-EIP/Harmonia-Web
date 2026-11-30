@@ -10,13 +10,13 @@ de ses générations, et d'envoyer du feedback.
 - **Production** : https://harmonia-eip.com
 - **API** : https://api.harmonia-eip.com ([Harmonia-Backend](https://github.com/Harmonia-EIP/Harmonia-Backend))
 
-**Stack** : React 19 · TypeScript · Vite · lucide-react · ESLint · Prettier
+**Stack** : React 19 · TypeScript · Vite · lucide-react · Vitest · Testing Library · ESLint · Prettier
 
 ---
 
 ## Démarrage rapide
 
-Prérequis : **Node.js 22+** et npm.
+Prérequis : **Node.js 22+** (version dans `harmonia-web/.nvmrc`) et npm.
 
 ```bash
 cd harmonia-web
@@ -39,7 +39,7 @@ Toutes les commandes se lancent depuis le dossier `harmonia-web/`.
 | `npm run format:check` | Vérifie le formatage sans rien modifier (utilisé en CI)   |
 | `npm run typecheck`    | Vérification TypeScript seule                             |
 
-Avant de pousser, lance `npm run lint && npm run format:check && npm run build` :
+Avant de pousser, lance `npm run lint && npm run format:check && npm test && npm run build` :
 c'est ce que vérifie la CI.
 
 > **Windows** : si `format:check` signale des fichiers que tu n'as pas touchés,
@@ -89,6 +89,7 @@ Harmonia-Web/
     ├── eslint.config.js
     └── src/
         ├── main.tsx          Montage React
+        ├── test/setup.ts     Setup des tests (jest-dom, nettoyage)
         ├── App.tsx           Routeur par hash, session partagée, modales, boutons fixes
         ├── index.css         Styles globaux et utilitaires (.sr-only)
         ├── App.css           Styles partagés (nav, boutons, actions fixes)
@@ -104,8 +105,10 @@ Harmonia-Web/
             ├── WavesCanvas.tsx        Fond animé en canvas
             ├── accountUi.tsx          Petits composants UI partagés (Field, NoticeBox, Avatar)
             ├── accountApi.ts          Client HTTP de l'API (routes, types, erreurs)
+            ├── accountUtils.ts        Fonctions pures de la page compte (dates, stats, paramètres)
             ├── useAuth.ts             Session : token et profil persistés en localStorage
             ├── useAction.ts           Hook pour les actions async (chargement + message)
+            ├── *.test.ts(x)           Tests Vitest
             └── *.css                  Un fichier de styles par composant
 ```
 
@@ -132,6 +135,23 @@ Harmonia-Web/
   modales), `am-` (UI du compte), `ac-` (page compte), `igm-` (guide d'installation).
 - Prettier : pas de point-virgule, guillemets simples, virgules finales.
 
+## Tests
+
+Les tests utilisent **Vitest**, **jsdom** et **Testing Library**. Ils sont placés
+à côté du code (`*.test.ts` / `*.test.tsx`) ; la configuration est dans
+`vite.config.ts` et le setup dans `src/test/setup.ts`.
+
+| Fichier                | Ce qui est testé                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `accountUtils.test.ts` | Dates (UTC, relatif), statistiques, parsing et formatage des paramètres                  |
+| `accountApi.test.ts`   | Client HTTP : token, formats d'erreur FastAPI, réseau, multipart                         |
+| `hooks.test.ts`        | `useAction` (verrou anti double clic) et `useAuth` (session, expiration)                 |
+| `ui.test.tsx`          | Formulaires feedback et connexion, boutons de téléchargement, copie de l'e-mail, routing |
+
+Les appels réseau sont mockés (`vi.stubGlobal('fetch', …)`) : aucun test ne
+touche à l'API ni à Web3Forms. Un seuil minimal de couverture est défini dans
+`vite.config.ts` : si la couverture passe en dessous, la CI échoue.
+
 ## Workflow Git et CI/CD
 
 ```
@@ -144,6 +164,8 @@ feature/xxx ──push──▶ PR auto vers dev ──merge──▶ dev ──
 | `ci.yml`         | PR vers `dev` ou `main`      | Lint, format, typecheck, tests, build, audit des dépendances (non bloquant) |
 | `release-pr.yml` | push sur `dev`               | Ouvre la PR de release `dev → main`                                         |
 | `deploy.yml`     | push sur `main`              | Build avec `VITE_API_URL` de production, puis `rsync` de `dist/` sur le VPS |
+
+Dependabot (`.github/dependabot.yml`) ouvre chaque semaine des PR groupées vers `dev` pour les dépendances npm, et chaque mois pour les actions GitHub.
 
 Règles :
 

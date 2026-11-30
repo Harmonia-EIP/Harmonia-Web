@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # Dépendances npm du front, regroupées pour limiter le nombre de PR
+  - package-ecosystem: npm
+    directory: /harmonia-web
+    target-branch: dev
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Versions des actions GitHub utilisées dans les workflows
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
