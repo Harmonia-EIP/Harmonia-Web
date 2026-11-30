@@ -1,7 +1,7 @@
 import { useId, type InputHTMLAttributes } from 'react'
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import './FeedbackModal.css' // styles de base des champs / boutons (hm-*)
-import './AccountModal.css' // styles partagés du compte (am-*)
+import './accountShared.css' // styles partagés du compte (am-*)
 import type { Notice } from './useAction'
 
 export function NoticeBox({ notice }: { notice: Notice }) {

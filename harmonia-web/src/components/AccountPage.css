@@ -1,6 +1,6 @@
 /* ─── ACCOUNT PAGE ────────────────────────────────────────
    Réutilise le cadre de ProjectPage.css (hm-project-*, hm-section-*)
-   et les composants de AccountModal.css (am-*). */
+   et les composants de accountShared.css (am-*). */
 
 .ac-page button:focus-visible,
 .ac-page input:focus-visible {

@@ -1,3 +1,185 @@
-# Harmonia-web
+# Harmonia — Web
 
-Website to present harmonia and download
+Site vitrine de **Harmonia**, un Epitech Innovation Project : un générateur de
+presets de synthétiseur à partir de texte, grâce à l'IA.
+
+Le site présente le projet, permet de télécharger le plugin (VST3) et
+l'application standalone (Windows), de créer un compte pour retrouver l'historique
+de ses générations, et d'envoyer du feedback.
+
+- **Production** : https://harmonia-eip.com
+- **API** : https://api.harmonia-eip.com ([Harmonia-Backend](https://github.com/Harmonia-EIP/Harmonia-Backend))
+
+**Stack** : React 19 · TypeScript · Vite · lucide-react · Vitest · Testing Library · ESLint · Prettier
+
+---
+
+## Démarrage rapide
+
+Prérequis : **Node.js 22+** (version dans `harmonia-web/.nvmrc`) et npm.
+
+```bash
+cd harmonia-web
+npm install
+cp .env.example .env    # puis renseigner les variables (voir plus bas)
+npm run dev             # http://localhost:5173
+```
+
+## Commandes
+
+Toutes les commandes se lancent depuis le dossier `harmonia-web/`.
+
+| Commande               | Rôle                                                      |
+| ---------------------- | --------------------------------------------------------- |
+| `npm run dev`          | Serveur de dev Vite avec rechargement à chaud             |
+| `npm run build`        | Vérification des types (`tsc -b`) puis build dans `dist/` |
+| `npm run preview`      | Sert le build de `dist/` en local                         |
+| `npm run lint`         | ESLint                                                    |
+| `npm run format`       | Formate tout le code avec Prettier                        |
+| `npm run format:check` | Vérifie le formatage sans rien modifier (utilisé en CI)   |
+| `npm run typecheck`    | Vérification TypeScript seule                             |
+
+Avant de pousser, lance `npm run lint && npm run format:check && npm test && npm run build` :
+c'est ce que vérifie la CI.
+
+> **Windows** : si `format:check` signale des fichiers que tu n'as pas touchés,
+> c'est généralement Git qui convertit les fins de ligne en CRLF
+> (`core.autocrlf=true`). Les fichiers commités restent en LF et la CI passe.
+
+## Variables d'environnement
+
+Elles sont lues au **build** par Vite (préfixe `VITE_`), dans `harmonia-web/.env`.
+
+| Variable                    | Rôle                                                             | Défaut                  |
+| --------------------------- | ---------------------------------------------------------------- | ----------------------- |
+| `VITE_API_URL`              | URL de l'API Harmonia (auth, profil, historique)                 | `http://localhost:8000` |
+| `VITE_WEB3FORMS_ACCESS_KEY` | Clé [Web3Forms](https://web3forms.com) du formulaire de feedback | clé du projet           |
+
+- **API en local** : lance [Harmonia-Backend](https://github.com/Harmonia-EIP/Harmonia-Backend)
+  sur le port 8000. L'API de production n'autorise que l'origine
+  `https://harmonia-eip.com` (CORS), donc on ne peut pas s'y connecter depuis
+  `localhost`.
+- **Feedback** : les messages sont envoyés par e-mail à `harmoniaeip@gmail.com`
+  via Web3Forms. Une clé Web3Forms est publique par conception : ce n'est pas un
+  secret.
+
+## Pages
+
+Le routage se fait par hash (`#/…`) : le build statique fonctionne sur n'importe
+quel hébergeur, sans configuration serveur.
+
+| Route       | Composant     | Contenu                                                                     |
+| ----------- | ------------- | --------------------------------------------------------------------------- |
+| `#/`        | `Landing`     | Hero, téléchargements, guide d'installation, accès au compte                |
+| `#/project` | `ProjectPage` | Présentation : pipeline, composants, stack, dépôts, lien vers les métriques |
+| `#/account` | `AccountPage` | Profil, statistiques, historique des générations, réglages du compte        |
+
+Les modales **Feedback**, **Connexion / inscription** et **Guide d'installation**
+s'ouvrent par-dessus n'importe quelle page.
+
+## Architecture
+
+```
+Harmonia-Web/
+├── .github/workflows/        CI, PR automatiques, déploiement
+└── harmonia-web/
+    ├── index.html            Point d'entrée HTML (SEO, Open Graph, polices)
+    ├── public/               Fichiers statiques servis tels quels (logo, visuels)
+    ├── vite.config.ts
+    ├── eslint.config.js
+    └── src/
+        ├── main.tsx          Montage React
+        ├── test/setup.ts     Setup des tests (jest-dom, nettoyage)
+        ├── App.tsx           Routeur par hash, session partagée, modales, boutons fixes
+        ├── index.css         Styles globaux et utilitaires (.sr-only)
+        ├── App.css           Styles partagés (nav, boutons, actions fixes)
+        └── components/
+            ├── Landing.tsx            Page d'accueil
+            ├── ProjectPage.tsx        Page de présentation du projet
+            ├── AccountPage.tsx        Page compte (stats, historique, réglages)
+            ├── AccountForms.tsx       Formulaires profil / e-mail / mot de passe
+            ├── AuthModal.tsx          Modale de connexion / inscription
+            ├── FeedbackModal.tsx      Modale de feedback (Web3Forms)
+            ├── InstallguideModal.tsx  Guide d'installation pas à pas (VST3 / standalone)
+            ├── DownloadButtons.tsx    Boutons de téléchargement (source unique des liens)
+            ├── WavesCanvas.tsx        Fond animé en canvas
+            ├── accountUi.tsx          Petits composants UI partagés (Field, NoticeBox, Avatar)
+            ├── accountApi.ts          Client HTTP de l'API (routes, types, erreurs)
+            ├── accountUtils.ts        Fonctions pures de la page compte (dates, stats, paramètres)
+            ├── useAuth.ts             Session : token et profil persistés en localStorage
+            ├── useAction.ts           Hook pour les actions async (chargement + message)
+            ├── *.test.ts(x)           Tests Vitest
+            └── *.css                  Un fichier de styles par composant
+```
+
+### Flux principaux
+
+- **Authentification** : `useAuth` (instancié une seule fois dans `App`) garde
+  `{ token, profile }` dans le `localStorage` (clé `harmonia.session`). Au
+  chargement, le profil est rafraîchi via `GET /profile/me`. Si le token est
+  refusé (401, 403 ou 404), l'utilisateur est déconnecté.
+- **Appels API** : tout passe par `request()` dans `accountApi.ts`. Cette fonction
+  ajoute le header `Bearer`, gère le JSON et les envois multipart, et transforme
+  les erreurs FastAPI (`detail`, erreurs de validation Pydantic, `error_code`) en
+  `ApiError` lisibles. Si une route du backend change, il suffit de modifier
+  l'objet `ROUTES`.
+- **Téléchargements** : les liens sont définis uniquement dans
+  `DownloadButtons.tsx` (`/downloads/Harmonia.vst3.zip`,
+  `/downloads/Harmonia.exe.zip`). Les archives ne sont pas dans le dépôt : elles
+  sont hébergées sur le VPS.
+
+### Conventions
+
+- Composants et pages en `PascalCase.tsx`, hooks en `useXxx.ts`.
+- CSS classique, avec un préfixe par zone : `harmonia-` (global), `hm-` (pages et
+  modales), `am-` (UI du compte), `ac-` (page compte), `igm-` (guide d'installation).
+- Prettier : pas de point-virgule, guillemets simples, virgules finales.
+
+## Tests
+
+Les tests utilisent **Vitest**, **jsdom** et **Testing Library**. Ils sont placés
+à côté du code (`*.test.ts` / `*.test.tsx`) ; la configuration est dans
+`vite.config.ts` et le setup dans `src/test/setup.ts`.
+
+| Fichier                | Ce qui est testé                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `accountUtils.test.ts` | Dates (UTC, relatif), statistiques, parsing et formatage des paramètres                  |
+| `accountApi.test.ts`   | Client HTTP : token, formats d'erreur FastAPI, réseau, multipart                         |
+| `hooks.test.ts`        | `useAction` (verrou anti double clic) et `useAuth` (session, expiration)                 |
+| `ui.test.tsx`          | Formulaires feedback et connexion, boutons de téléchargement, copie de l'e-mail, routing |
+
+Les appels réseau sont mockés (`vi.stubGlobal('fetch', …)`) : aucun test ne
+touche à l'API ni à Web3Forms. Un seuil minimal de couverture est défini dans
+`vite.config.ts` : si la couverture passe en dessous, la CI échoue.
+
+## Workflow Git et CI/CD
+
+```
+feature/xxx ──push──▶ PR auto vers dev ──merge──▶ dev ──▶ PR auto dev → main ──merge──▶ main ──▶ déploiement
+```
+
+| Workflow         | Déclencheur                  | Action                                                                      |
+| ---------------- | ---------------------------- | --------------------------------------------------------------------------- |
+| `auto-pr.yml`    | push sur toute autre branche | Ouvre une PR vers `dev` si aucune n'existe                                  |
+| `ci.yml`         | PR vers `dev` ou `main`      | Lint, format, typecheck, tests, build, audit des dépendances (non bloquant) |
+| `release-pr.yml` | push sur `dev`               | Ouvre la PR de release `dev → main`                                         |
+| `deploy.yml`     | push sur `main`              | Build avec `VITE_API_URL` de production, puis `rsync` de `dist/` sur le VPS |
+
+Dependabot (`.github/dependabot.yml`) ouvre chaque semaine des PR groupées vers `dev` pour les dépendances npm, et chaque mois pour les actions GitHub.
+
+Règles :
+
+- On ne pousse jamais directement sur `dev` ni sur `main`.
+- Seule une PR depuis `dev` peut être mergée dans `main` (la CI vérifie la branche
+  d'origine).
+- Messages de commit : `[ADD]`, `[FIX]`, `[UPDATE]`, `[REFACTOR]`…
+
+## Dépôts liés
+
+- [Harmonia-App](https://github.com/Harmonia-EIP/Harmonia-App) : synthétiseur JUCE (standalone et VST3, C++17)
+- [Harmonia-AI](https://github.com/Harmonia-EIP/Harmonia-AI) : pipeline de machine learning texte → preset (Python)
+- [Harmonia-Backend](https://github.com/Harmonia-EIP/Harmonia-Backend) : API d'authentification et des utilisateurs (FastAPI)
+
+## Contact
+
+harmoniaeip@gmail.com

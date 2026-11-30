@@ -29,7 +29,7 @@ jobs:
           echo "OK : $HEAD_REF -> $BASE_REF"
 
   quality:
-    name: Quality
+    name: Lint, format, types
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -41,7 +41,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: harmonia-web/.nvmrc
           cache: npm
           cache-dependency-path: harmonia-web/package-lock.json
 
@@ -55,14 +55,91 @@ jobs:
         run: npm run format:check
 
       - name: Typecheck
-        run: npm run typecheck --if-present
-
-      - name: Tests
-        run: npm test --if-present
-
-      - name: Build
-        run: npm run build
+        run: npm run typecheck
 
       - name: Audit des dépendances (non bloquant)
         run: npm audit --audit-level=high --omit=dev
         continue-on-error: true
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: harmonia-web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: harmonia-web/.nvmrc
+          cache: npm
+          cache-dependency-path: harmonia-web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Tests + couverture (Vitest)
+        run: npm run coverage -- --reporter=default --reporter=github-actions --coverage.reporter=text --coverage.reporter=json-summary --coverage.reporter=html
+
+      - name: Résumé de la couverture
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            {
+              echo "### Couverture des tests"
+              echo ""
+              echo "| Métrique | % | Couvert |"
+              echo "|---|---|---|"
+              for k in lines statements functions branches; do
+                node -p "const t = require('./coverage/coverage-summary.json').total['$k']; '| $k | ' + t.pct + '% | ' + t.covered + '/' + t.total + ' |'"
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Rapport de couverture (HTML)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: harmonia-web/coverage/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: [quality, test]
+    defaults:
+      run:
+        working-directory: harmonia-web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: harmonia-web/.nvmrc
+          cache: npm
+          cache-dependency-path: harmonia-web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (avec l'URL d'API de production)
+        run: npm run build
+        env:
+          VITE_API_URL: https://api.harmonia-eip.com
+
+      - name: Taille du bundle
+        run: |
+          {
+            echo "### Bundle"
+            echo ""
+            echo '```'
+            du -h dist/assets/* | sort -h
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
