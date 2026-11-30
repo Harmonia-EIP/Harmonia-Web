@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
-import './components/AccountModal.css' // .am-nav-avatar (bouton compte de la landing)
+import './components/accountShared.css' // .am-nav-avatar (bouton compte de la landing)
 import Landing from './components/Landing'
 import ProjectPage from './components/ProjectPage'
 import AccountPage from './components/AccountPage'
 import AuthModal from './components/AuthModal'
 import FeedbackModal from './components/FeedbackModal'
 import { useAuth } from './components/useAuth'
+
+const CONTACT_EMAIL = 'harmoniaeip@gmail.com'
 
 type Route = 'home' | 'project' | 'account'
 
@@ -61,10 +63,19 @@ export default function App() {
     else setAuthOpen(true)
   }
 
-  const handleCopy = () => {
-    navigator.clipboard?.writeText('harmoniaeip@gmail.com').catch(() => {})
+  // Timer du message "Copied!" : annulé si on recopie ou si App se démonte.
+  const copiedTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), [])
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL)
+    } catch {
+      return // presse-papier indisponible : on n'affiche pas "Copied!"
+    }
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    window.clearTimeout(copiedTimer.current)
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 2000)
   }
 
   return (
@@ -99,20 +110,27 @@ export default function App() {
           Give Feedback
         </button>
 
-        <div
+        <button
+          type="button"
           className="harmonia-action-btn harmonia-contact-btn harmonia-contact-hover"
           onClick={handleCopy}
+          aria-label={`Copy contact email ${CONTACT_EMAIL}`}
         >
-          <span className="harmonia-action-icon">✉</span>
-
-          <span className="harmonia-contact-text">
-            {copied ? 'Copied!' : 'harmoniaeip@gmail.com'}
+          <span className="harmonia-action-icon" aria-hidden="true">
+            ✉
           </span>
 
-          <div className="harmonia-contact-tooltip">
+          <span className="harmonia-contact-text">
+            {copied ? 'Copied!' : CONTACT_EMAIL}
+          </span>
+
+          <span className="harmonia-contact-tooltip" aria-hidden="true">
             {copied ? 'Copied!' : 'Click to copy'}
-          </div>
-        </div>
+          </span>
+        </button>
+        <span className="sr-only" role="status">
+          {copied ? 'Email copied to clipboard' : ''}
+        </span>
       </div>
 
       {feedbackOpen && <FeedbackModal onClose={closeFeedback} />}

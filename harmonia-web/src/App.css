@@ -266,7 +266,8 @@
   border-top-color: rgba(78, 161, 255, 0.35);
 }
 
-.harmonia-contact-hover:hover .harmonia-contact-tooltip {
+.harmonia-contact-hover:hover .harmonia-contact-tooltip,
+.harmonia-contact-hover:focus-visible .harmonia-contact-tooltip {
   opacity: 1;
   transform: translateY(0);
 }
