@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import './App.css'
 import './components/accountShared.css' // .am-nav-avatar (bouton compte de la landing)
 import Landing from './components/Landing'
@@ -6,37 +14,72 @@ import ProjectPage from './components/ProjectPage'
 import AccountPage from './components/AccountPage'
 import AuthModal from './components/AuthModal'
 import FeedbackModal from './components/FeedbackModal'
+import { setSessionErrorHandler } from './components/accountApi'
 import { useAuth } from './components/useAuth'
+import {
+  CommunityContext,
+  type CommunitySession,
+  type Toast,
+} from './community/session'
+import { useHashLocation } from './router'
+
+// Partie communautaire chargée à la demande (bundle séparé)
+const CommunityRoutes = lazy(() => import('./community/CommunityRoutes'))
 
 const CONTACT_EMAIL = 'harmoniaeip@gmail.com'
-
-type Route = 'home' | 'project' | 'account'
-
-function routeFromHash(): Route {
-  const hash = window.location.hash
-  if (hash.startsWith('#/project')) return 'project'
-  if (hash.startsWith('#/account')) return 'account'
-  return 'home'
-}
+const COMMUNITY_ROOTS = new Set([
+  'gallery',
+  'presets',
+  'shared',
+  'library',
+  'friends',
+  'notifications',
+])
 
 export default function App() {
-  const [route, setRoute] = useState<Route>(routeFromHash)
+  const { segments } = useHashLocation()
+  const root = segments[0] ?? ''
+  const path = segments.join('/')
+
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [authOpen, setAuthOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [toast, setToast] = useState<Toast | null>(null)
 
-  // Session partagée par toutes les pages (landing, projet, compte)
+  // Session partagée par toutes les pages (landing, projet, compte, communauté)
   const auth = useAuth()
+  const { signOut } = auth
 
-  // Tiny hash router — no server config needed for static hosting.
+  // Nouvelle page : on remonte en haut (pas quand seul le ?query change)
   useEffect(() => {
-    const onHashChange = () => {
-      setRoute(routeFromHash())
-      window.scrollTo({ top: 0 })
-    }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    window.scrollTo({ top: 0 })
+  }, [path])
+
+  // Message court en bas d'écran, effacé au bout de 4 s
+  const toastTimer = useRef<number | undefined>(undefined)
+  const showToast = useCallback((t: Toast) => {
+    setToast(t)
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(null), 4000)
   }, [])
+  useEffect(() => () => window.clearTimeout(toastTimer.current), [])
+
+  // Session refusée par l'API (token expiré, compte désactivé…) : déconnexion
+  useEffect(() => {
+    setSessionErrorHandler((error) => {
+      signOut()
+      if (error.code === 'ACCOUNT_DISABLED') {
+        showToast({ kind: 'error', text: 'Your account has been disabled.' })
+      } else {
+        showToast({
+          kind: 'error',
+          text: 'Your session has ended. Please sign in again.',
+        })
+        setAuthOpen(true)
+      }
+    })
+    return () => setSessionErrorHandler(null)
+  }, [signOut, showToast])
 
   const goProject = () => {
     window.location.hash = '#/project'
@@ -48,20 +91,35 @@ export default function App() {
     window.location.hash = '#/account'
   }, [])
 
+  const isCommunity = COMMUNITY_ROOTS.has(root)
+
   // Callbacks stables : AuthModal / FeedbackModal les mettent en dépendance
   // de leurs effets (Échap, blocage du scroll).
   const closeAuth = useCallback(() => setAuthOpen(false), [])
   const closeFeedback = useCallback(() => setFeedbackOpen(false), [])
+  const openAuth = useCallback(() => setAuthOpen(true), [])
   const onAuthSuccess = useCallback(() => {
     setAuthOpen(false)
-    goAccount()
-  }, [goAccount])
+    // Sur une page communautaire, on reste où on est (elle se recharge connectée)
+    if (!isCommunity) goAccount()
+  }, [goAccount, isCommunity])
 
   // Connecté : page compte. Déconnecté : modale de connexion.
   const onAccountClick = () => {
     if (auth.profile) goAccount()
     else setAuthOpen(true)
   }
+
+  const community = useMemo<CommunitySession>(
+    () => ({
+      token: auth.session?.token ?? null,
+      me: auth.profile,
+      isModerator: auth.isModerator,
+      requestSignIn: openAuth,
+      toast: showToast,
+    }),
+    [auth.session?.token, auth.profile, auth.isModerator, openAuth, showToast],
+  )
 
   // Timer du message "Copied!" : annulé si on recopie ou si App se démonte.
   const copiedTimer = useRef<number | undefined>(undefined)
@@ -79,17 +137,21 @@ export default function App() {
   }
 
   return (
-    <>
-      {route === 'project' ? (
+    <CommunityContext.Provider value={community}>
+      {isCommunity ? (
+        <Suspense fallback={<div className="harmonia-root" aria-busy="true" />}>
+          <CommunityRoutes segments={segments} />
+        </Suspense>
+      ) : root === 'project' ? (
         <ProjectPage
           onNavigateHome={goHome}
           onOpenFeedback={() => setFeedbackOpen(true)}
         />
-      ) : route === 'account' ? (
+      ) : root === 'account' ? (
         <AccountPage
           auth={auth}
           onNavigateHome={goHome}
-          onRequestSignIn={() => setAuthOpen(true)}
+          onRequestSignIn={openAuth}
         />
       ) : (
         <Landing
@@ -133,11 +195,17 @@ export default function App() {
         </span>
       </div>
 
+      <div className="hm-toast-region" role="status" aria-live="polite">
+        {toast && (
+          <div className={`hm-toast hm-toast--${toast.kind}`}>{toast.text}</div>
+        )}
+      </div>
+
       {feedbackOpen && <FeedbackModal onClose={closeFeedback} />}
 
       {authOpen && (
         <AuthModal auth={auth} onClose={closeAuth} onSuccess={onAuthSuccess} />
       )}
-    </>
+    </CommunityContext.Provider>
   )
 }

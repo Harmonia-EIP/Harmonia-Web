@@ -253,7 +253,14 @@ export function EmailForm({ session, onChanged }: FormProps) {
 
 // ─── Mot de passe ───────────────────────────────────────────
 
-export function PasswordForm({ session }: { session: SessionLike }) {
+export function PasswordForm({
+  session,
+  onTokenChange,
+}: {
+  session: SessionLike
+  /** Le backend révoque l'ancien token et en renvoie un nouveau. */
+  onTokenChange: (token: string) => void
+}) {
   const { token } = session
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
@@ -264,10 +271,11 @@ export function PasswordForm({ session }: { session: SessionLike }) {
     e.preventDefault()
     run(async () => {
       if (next !== confirm) throw new Error('The new passwords do not match.')
-      await api.updatePassword(token, {
+      const { token: newToken } = await api.updatePassword(token, {
         current_password: current,
         new_password: next,
       })
+      if (newToken) onTokenChange(newToken)
       setCurrent('')
       setNext('')
       setConfirm('')

@@ -25,10 +25,24 @@ function save(session: Session | null) {
 
 export function useAuth() {
   const [session, setSession] = useState<Session | null>(load)
+  // Rôle du compte (ADMIN / STAFF voient la modération). Pas persisté :
+  // relu à chaque chargement pour ne jamais faire confiance au stockage local.
+  const [role, setRole] = useState<api.Role>('USER')
 
   const signOut = useCallback(() => {
     save(null)
     setSession(null)
+    setRole('USER')
+  }, [])
+
+  /** Remplace le token (ex. après un changement de mot de passe). */
+  const setToken = useCallback((token: string) => {
+    setSession((prev) => {
+      if (!prev) return prev
+      const next = { ...prev, token }
+      save(next)
+      return next
+    })
   }, [])
 
   const setProfile = useCallback((profile: api.Profile) => {
@@ -65,6 +79,23 @@ export function useAuth() {
 
   // Au chargement : rafraîchit le profil, et déconnecte si le token est refusé.
   const token = session?.token
+  const userId = session?.profile.id
+  useEffect(() => {
+    if (!token || userId === undefined) return
+    let cancelled = false
+    api
+      .getRole(token, userId)
+      .then((r) => {
+        if (!cancelled) setRole(r)
+      })
+      .catch(() => {
+        if (!cancelled) setRole('USER')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [token, userId])
+
   useEffect(() => {
     if (!token) return
     let cancelled = false
@@ -86,9 +117,12 @@ export function useAuth() {
   return {
     session,
     profile: session?.profile ?? null,
+    role: session ? role : 'USER',
+    isModerator: Boolean(session) && (role === 'ADMIN' || role === 'STAFF'),
     signIn,
     signUp,
     signOut,
     setProfile,
+    setToken,
   }
 }

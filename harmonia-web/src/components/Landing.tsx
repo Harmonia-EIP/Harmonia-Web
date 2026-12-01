@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, FileText, User } from 'lucide-react'
+import { BookOpen, FileText, User, Users } from 'lucide-react'
 import WavesCanvas from './WavesCanvas'
 import DownloadButtons from './DownloadButtons'
 import InstallGuideModal from './InstallguideModal'
@@ -57,6 +57,13 @@ export default function Landing({
           </div>
 
           <div className="harmonia-nav-meta harmonia-nav-meta--desktop">
+            <a className="harmonia-nav-discover" href="#/gallery">
+              <Users size={14} strokeWidth={2} />
+              <span className="harmonia-expand-label">
+                <span>Community</span>
+              </span>
+            </a>
+
             <button
               type="button"
               className="harmonia-nav-discover"
@@ -133,6 +140,15 @@ export default function Landing({
           </div>
 
           <div className="harmonia-mobile-actions">
+            <a
+              className="harmonia-guide-btn"
+              href="#/gallery"
+              aria-label="Community gallery"
+            >
+              <Users size={18} strokeWidth={2} />
+              <span className="harmonia-expand-label">Community</span>
+            </a>
+
             <button
               type="button"
               className="harmonia-nav-discover harmonia-nav-discover--mobile"

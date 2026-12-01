@@ -311,3 +311,30 @@
     display: none;
   }
 }
+
+/* ─── Toasts (messages courts) ───────────────────────────── */
+.hm-toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 200;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.hm-toast {
+  max-width: min(520px, 90vw);
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(78, 161, 255, 0.45);
+  background: rgba(10, 13, 24, 0.96);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: var(--hm-ink);
+  font-size: 14px;
+  backdrop-filter: blur(8px);
+}
+
+.hm-toast--error {
+  border-color: rgba(255, 120, 120, 0.55);
+  color: #ffc2c2;
+}

@@ -67,11 +67,39 @@ export class ApiError extends Error {
   status: number
   /** ERROR_CODE renvoyé par le backend (si présent), utile pour mapper côté front. */
   code?: string
-  constructor(status: number, message: string, code?: string) {
+  /** Secondes à attendre (header Retry-After des réponses 429). */
+  retryAfter?: number
+  constructor(
+    status: number,
+    message: string,
+    code?: string,
+    retryAfter?: number,
+  ) {
     super(message)
     this.status = status
     this.code = code
+    this.retryAfter = retryAfter
   }
+}
+
+/** Codes qui veulent dire « session terminée » : il faut se reconnecter. */
+export const SESSION_ERROR_CODES = [
+  'TOKEN_MISSING',
+  'TOKEN_INVALID',
+  'TOKEN_EXPIRED',
+  'ACCOUNT_DISABLED',
+]
+
+type SessionErrorHandler = (error: ApiError) => void
+let onSessionError: SessionErrorHandler | null = null
+
+/**
+ * Appelé quand une requête authentifiée échoue parce que la session n'est
+ * plus valide (token expiré, compte désactivé…). App s'en sert pour
+ * déconnecter et rouvrir la connexion.
+ */
+export function setSessionErrorHandler(handler: SessionErrorHandler | null) {
+  onSessionError = handler
 }
 
 /** Extrait un texte lisible d'une valeur `detail` (string, liste, ou objet). */
@@ -140,17 +168,36 @@ function assertProfile(p: unknown): asserts p is Profile {
   }
 }
 
-type RequestOptions = {
+export type QueryValue = string | number | boolean | null | undefined
+export type Query = Record<string, QueryValue | QueryValue[]>
+
+export type RequestOptions = {
   method?: string
-  token?: string
+  token?: string | null
   json?: unknown
   form?: FormData
+  /** Paramètres d'URL ; un tableau donne un paramètre répété (?tags=a&tags=b). */
+  query?: Query
 }
 
-async function request<T>(
-  path: string,
-  { method = 'GET', token, json, form }: RequestOptions = {},
+function withQuery(path: string, query?: Query): string {
+  if (!query) return path
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    for (const v of Array.isArray(value) ? value : [value]) {
+      if (v !== undefined && v !== null && v !== '')
+        params.append(key, String(v))
+    }
+  }
+  const qs = params.toString()
+  return qs ? `${path}?${qs}` : path
+}
+
+export async function request<T>(
+  rawPath: string,
+  { method = 'GET', token, json, form, query }: RequestOptions = {},
 ): Promise<T> {
+  const path = withQuery(rawPath, query)
   const headers: Record<string, string> = {}
   if (token) headers.Authorization = `Bearer ${token}`
 
@@ -184,11 +231,17 @@ async function request<T>(
 
   if (!res.ok) {
     const { message, code } = extractError(data)
-    throw new ApiError(
+    const retry = Number(res.headers.get('Retry-After'))
+    const error = new ApiError(
       res.status,
       message ?? `Request failed (${res.status}).`,
       code,
+      Number.isFinite(retry) && retry > 0 ? retry : undefined,
     )
+    if (token && code && SESSION_ERROR_CODES.includes(code)) {
+      onSessionError?.(error)
+    }
+    throw error
   }
   return data as T
 }
@@ -215,8 +268,8 @@ export async function signUp(body: SignUpBody) {
 export function toProfile(p: Profile): Profile {
   return {
     id: p.id,
-    first_name: p.first_name,
-    last_name: p.last_name,
+    first_name: p.first_name ?? '',
+    last_name: p.last_name ?? '',
     username: p.username,
     email: p.email,
     avatar_url: p.avatar_url ?? null,
@@ -254,11 +307,32 @@ export const updateEmail = (
   body: { current_password: string; new_email: string },
 ) => request<unknown>(ROUTES.updateEmail, { method: 'PUT', token, json: body })
 
-export const updatePassword = (
+/** Renvoie le nouveau token : l'ancien est révoqué par le backend. */
+export async function updatePassword(
   token: string,
   body: { current_password: string; new_password: string },
-) =>
-  request<unknown>(ROUTES.updatePassword, { method: 'PUT', token, json: body })
+): Promise<{ token: string | null }> {
+  const data = await request<unknown>(ROUTES.updatePassword, {
+    method: 'PUT',
+    token,
+    json: body,
+  })
+  const o = (data && typeof data === 'object' ? data : {}) as Record<
+    string,
+    unknown
+  >
+  return { token: typeof o.token === 'string' && o.token ? o.token : null }
+}
+
+export type Role = 'ADMIN' | 'STAFF' | 'USER'
+
+/** Rôle du compte connecté (GET /profile/{id} : autorisé sur son propre id). */
+export async function getRole(token: string, userId: number): Promise<Role> {
+  const data = await request<{ role?: string | null }>(`/profile/${userId}`, {
+    token,
+  })
+  return data?.role === 'ADMIN' || data?.role === 'STAFF' ? data.role : 'USER'
+}
 
 export function uploadAvatar(token: string, file: File) {
   const form = new FormData()

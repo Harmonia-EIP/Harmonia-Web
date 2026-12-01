@@ -74,6 +74,12 @@ quel hébergeur, sans configuration serveur.
 | `#/project` | `ProjectPage` | Présentation : pipeline, composants, stack, dépôts, lien vers les métriques |
 | `#/account` | `AccountPage` | Profil, statistiques, historique des générations, réglages du compte        |
 
+La partie communautaire (`src/community/`) est chargée à la demande dans un
+bundle séparé. Elle utilise les routes `/presets`, `/library`, `/comments`,
+`/friends` et `/notifications` du backend (voir le Swagger `/docs`). Les messages
+d'erreur sont choisis d'après `error_code` (`community/errors.ts`), jamais
+d'après le texte renvoyé.
+
 Les modales **Feedback**, **Connexion / inscription** et **Guide d'installation**
 s'ouvrent par-dessus n'importe quelle page.
 
@@ -109,6 +115,18 @@ Harmonia-Web/
             ├── useAuth.ts             Session : token et profil persistés en localStorage
             ├── useAction.ts           Hook pour les actions async (chargement + message)
             ├── *.test.ts(x)           Tests Vitest
+        ├── router.ts         Routeur par hash (segments + paramètres)
+        └── community/        Partie communautaire (F21–F34)
+            ├── api.ts                 Client typé : presets, partage, liste, notes, commentaires, amis, notifications
+            ├── errors.ts              Message affiché pour chaque error_code
+            ├── format.ts              Libellés (badges, statuts, notifications) et dates
+            ├── session.ts             Contexte : token, profil, modérateur, connexion, toasts
+            ├── useResource.ts         Chargement de données (ignore les réponses périmées)
+            ├── ui.tsx                 Badges, étoiles, pagination, modales, tableaux de paramètres
+            ├── Frame.tsx              Cadre des pages + navigation
+            ├── NotificationBell.tsx   Cloche (pastille rafraîchie toutes les 45 s)
+            ├── CommunityRoutes.tsx    Choix de la page d'après le hash
+            └── pages/                 Galerie, mes presets, preset, liste, partagés, amis, préférences
             └── *.css                  Un fichier de styles par composant
 ```
 

@@ -94,7 +94,9 @@
   color: var(--hm-ink);
 }
 
-.am-tab[aria-selected='true'] {
+.am-tab[aria-selected='true'],
+.am-tab[aria-pressed='true'],
+.am-tab[aria-current='page'] {
   background: rgba(78, 161, 255, 0.16);
   color: #eaf3ff;
   box-shadow: inset 0 0 0 1px rgba(78, 161, 255, 0.45);

@@ -134,7 +134,7 @@ export default function AccountPage({
   onNavigateHome,
   onRequestSignIn,
 }: Props) {
-  const { session, setProfile, signOut } = auth
+  const { session, setProfile, signOut, setToken } = auth
   const token = session?.token
 
   const [account, setAccount] = useState<api.Account | null>(null)
@@ -266,6 +266,24 @@ export default function AccountPage({
           Sign out
         </button>
       </header>
+
+      <nav className="ac-community-links" aria-label="Community">
+        <a className="am-chip-btn" href="#/presets">
+          My presets
+        </a>
+        <a className="am-chip-btn" href="#/library">
+          My list
+        </a>
+        <a className="am-chip-btn" href="#/shared">
+          Shared with me
+        </a>
+        <a className="am-chip-btn" href="#/friends">
+          Friends
+        </a>
+        <a className="am-chip-btn" href="#/gallery">
+          Gallery
+        </a>
+      </nav>
 
       {loadError && <NoticeBox notice={{ kind: 'error', text: loadError }} />}
 
@@ -554,7 +572,9 @@ export default function AccountPage({
                   {key === 'email' && (
                     <EmailForm session={session} onChanged={refresh} />
                   )}
-                  {key === 'password' && <PasswordForm session={session} />}
+                  {key === 'password' && (
+                    <PasswordForm session={session} onTokenChange={setToken} />
+                  )}
                 </div>
               </div>
             ))}

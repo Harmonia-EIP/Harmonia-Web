@@ -206,9 +206,9 @@ describe('App', () => {
     )
 
     expect(writeText).toHaveBeenCalledWith('harmoniaeip@gmail.com')
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Email copied to clipboard',
-    )
+    expect(
+      await screen.findByText('Email copied to clipboard'),
+    ).toBeInTheDocument()
   })
 
   it('does not claim success when the clipboard is blocked', async () => {

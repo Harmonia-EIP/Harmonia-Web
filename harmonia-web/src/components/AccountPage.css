@@ -890,3 +890,14 @@
     gap: 4px;
   }
 }
+
+/* Liens vers la partie communautaire */
+.ac-community-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ac-community-links a {
+  text-decoration: none;
+}

@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom'
 import { X, LogIn, UserPlus } from 'lucide-react'
 import { Field, NoticeBox } from './accountUi'
 import { useAction } from './useAction'
+import { errorMessage } from '../community/errors'
 import type { useAuth } from './useAuth'
 
 type Auth = ReturnType<typeof useAuth>
@@ -33,7 +34,7 @@ export default function AuthModal({
     username: '',
     email: '',
   })
-  const { busy, notice, setNotice, run } = useAction()
+  const { busy, notice, setNotice, run } = useAction(errorMessage)
 
   // Toujours la dernière version de onClose, sans relancer l'effet à chaque rendu.
   const onCloseRef = useRef(onClose)
