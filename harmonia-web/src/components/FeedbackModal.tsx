@@ -11,6 +11,25 @@ type Category = (typeof CATEGORIES)[number]
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
 
+const stampFmt = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+})
+
+/**
+ * Sujet unique pour chaque envoi. Avec un sujet identique, Gmail range tous
+ * les feedbacks dans une seule conversation et masque le contenu répété :
+ * on a alors l'impression de recevoir le message précédent au lieu du dernier.
+ */
+function feedbackSubject(category: string, message: string, now: Date) {
+  const flat = message.replace(/\s+/g, ' ').trim()
+  const excerpt = flat.length > 40 ? `${flat.slice(0, 40)}…` : flat
+  return `Harmonia feedback — ${category} — "${excerpt}" (${stampFmt.format(now)})`
+}
+
 export default function FeedbackModal({ onClose }: { onClose: () => void }) {
   const [category, setCategory] = useState<Category>('Sound quality')
   const [message, setMessage] = useState('')
@@ -48,11 +67,14 @@ export default function FeedbackModal({ onClose }: { onClose: () => void }) {
         },
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
-          subject: `Harmonia feedback — ${category}`,
+          subject: feedbackSubject(category, message, new Date()),
           from_name: 'Harmonia Website',
           category,
           email: email.trim() || '(not provided)',
+          // "Répondre" dans Gmail écrit directement à l'utilisateur s'il a laissé son e-mail
+          ...(email.trim() && { replyto: email.trim() }),
           message: message.trim(),
+          sent_at: new Date().toISOString(),
           botcheck: '', // honeypot, left empty by humans
         }),
       })

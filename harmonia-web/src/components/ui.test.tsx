@@ -48,6 +48,7 @@ describe('FeedbackModal', () => {
       message: 'Crash on load',
       email: '(not provided)',
     })
+    expect(JSON.parse(init.body)).not.toHaveProperty('replyto')
   })
 
   it('shows the error returned by the service', async () => {
@@ -74,6 +75,54 @@ describe('FeedbackModal', () => {
     render(<FeedbackModal onClose={onClose} />)
     await user.keyboard('{Escape}')
     expect(onClose).toHaveBeenCalled()
+  })
+})
+
+describe('Feedback sent several times in a row', () => {
+  it('sends each new message with its own subject', async () => {
+    const user = userEvent.setup()
+    const bodies: Record<string, string>[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        bodies.push(JSON.parse(init.body as string))
+        return new Response(JSON.stringify({ success: true }))
+      }),
+    )
+
+    render(<App />)
+    for (const msg of ['first', 'second', 'third']) {
+      await user.click(screen.getByRole('button', { name: /give feedback/i }))
+      await user.type(screen.getByLabelText('Message'), msg)
+      await user.click(screen.getByRole('button', { name: /send feedback/i }))
+      await screen.findByText('Thank you!')
+      await user.keyboard('{Escape}')
+    }
+
+    // Chaque envoi contient son propre message, pas le précédent
+    expect(bodies.map((b) => b.message)).toEqual(['first', 'second', 'third'])
+    // Sujets distincts : Gmail ne regroupe pas les feedbacks dans un même fil
+    expect(new Set(bodies.map((b) => b.subject)).size).toBe(3)
+    expect(bodies[1].subject).toContain('"second"')
+  })
+
+  it('sets reply-to only when an email is given', async () => {
+    const user = userEvent.setup()
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ success: true })))
+    vi.stubGlobal('fetch', fetch)
+
+    render(<FeedbackModal onClose={() => {}} />)
+    await user.type(screen.getByLabelText('Message'), 'Hello')
+    await user.type(screen.getByLabelText(/email/i), ' ada@example.com ')
+    await user.click(screen.getByRole('button', { name: /send feedback/i }))
+    await screen.findByText('Thank you!')
+
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
+      email: 'ada@example.com',
+      replyto: 'ada@example.com',
+    })
   })
 })
 
