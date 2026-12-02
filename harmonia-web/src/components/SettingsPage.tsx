@@ -428,7 +428,7 @@ function TooltipSettings() {
         </Tip>
         <Tip
           kind="interface"
-          text="Number of times this preset was added to a list."
+          text="Number of people who added this preset to their presets."
           className="st-try-chip"
         >
           <span tabIndex={0}>Adds · interface</span>

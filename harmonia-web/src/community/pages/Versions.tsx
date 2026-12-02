@@ -34,7 +34,7 @@ export default function Versions({ preset }: { preset: api.PresetDetail }) {
       const copy = await api.saveVersion(token, version.id)
       toast({
         kind: 'ok',
-        text: `Added to your list as “${copy.name}” (private copy).`,
+        text: `Added to your presets as “${copy.name}” (private copy).`,
       })
       navigate(routes.preset(copy.id))
     } catch (e) {
@@ -70,7 +70,7 @@ export default function Versions({ preset }: { preset: api.PresetDetail }) {
               onClick={() => void save(v)}
             >
               <ListPlus size={14} strokeWidth={2} />
-              {saving === v.id ? 'Adding…' : 'Add to my list'}
+              {saving === v.id ? 'Adding…' : 'Add to my presets'}
             </button>
           </header>
           {v.is_deleted ? (

@@ -13,9 +13,10 @@ const MESSAGES: Record<string, string> = {
   NO_PERMISSION: "You don't have permission to do this.",
   PRESET_NOT_FOUND: 'Preset not found or access denied.',
   INVALID_TAG: 'Unknown tag.',
-  LIBRARY_FULL: 'Your list is full (100). Remove a preset first.',
-  ALREADY_IN_LIBRARY: 'Already in your list.',
-  NOT_IN_LIBRARY: 'This preset is not in your list.',
+  LIBRARY_FULL:
+    'My presets is full (100, the plugin limit). Remove a preset first.',
+  ALREADY_IN_LIBRARY: 'Already in your presets.',
+  NOT_IN_LIBRARY: 'This preset is not in your presets.',
   USER_NOT_FOUND: 'No user with this username.',
   CANNOT_FRIEND_SELF: "You can't add yourself.",
   FRIEND_REQUEST_EXISTS: 'Request already sent.',

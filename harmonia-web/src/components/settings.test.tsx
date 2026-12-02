@@ -271,7 +271,7 @@ describe('Settings page', () => {
 
     await user.hover(ui)
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      /added to a list/,
+      /added this preset/,
     )
     await user.unhover(ui)
 

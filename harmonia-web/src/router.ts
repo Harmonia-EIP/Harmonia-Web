@@ -58,7 +58,6 @@ export const routes = {
   myPresets: '#/presets',
   gallery: '#/gallery',
   shared: '#/shared',
-  library: '#/library',
   friends: '#/friends',
   notificationSettings: '#/notifications/settings',
   preset: (

@@ -7,7 +7,7 @@ import { useCommunity } from './session'
 import '../components/ProjectPage.css' // cadre de page (hm-project-*, hm-section-*)
 import '../components/AccountPage.css' // ac-chip, ac-danger, ac-params…
 
-type NavKey = 'gallery' | 'mine' | 'shared' | 'library' | 'friends' | null
+type NavKey = 'gallery' | 'mine' | 'shared' | 'friends' | null
 
 const LINKS: {
   key: Exclude<NavKey, null>
@@ -18,7 +18,6 @@ const LINKS: {
   { key: 'gallery', label: 'Gallery', to: routes.gallery, auth: false },
   { key: 'mine', label: 'My presets', to: routes.myPresets, auth: true },
   { key: 'shared', label: 'Shared with me', to: routes.shared, auth: true },
-  { key: 'library', label: 'My list', to: routes.library, auth: true },
   { key: 'friends', label: 'Friends', to: routes.friends, auth: true },
 ]
 

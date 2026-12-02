@@ -234,12 +234,12 @@ export function PresetRow({
         <RatingSummary avg={preset.rating_avg} count={preset.rating_count} />
         <Tip
           kind="interface"
-          text="Number of times this preset was added to a list"
+          text="Number of people who added this preset to their presets"
           className="cm-saves"
         >
           <Download size={13} strokeWidth={2} aria-hidden="true" />
           <span aria-hidden="true">{preset.saves_count}</span>
-          <span className="sr-only">Added to {preset.saves_count} lists</span>
+          <span className="sr-only">Added by {preset.saves_count} people</span>
         </Tip>
       </div>
       {actions && <div className="cm-row-actions">{actions}</div>}

@@ -34,7 +34,7 @@ const COMMUNITY_ROOTS = new Set([
   'gallery',
   'presets',
   'shared',
-  'library',
+  'library', // redirigé vers My presets
   'friends',
   'notifications',
 ])

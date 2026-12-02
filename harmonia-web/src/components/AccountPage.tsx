@@ -186,9 +186,6 @@ export default function AccountPage({
         <a className="am-chip-btn" href="#/presets">
           My presets
         </a>
-        <a className="am-chip-btn" href="#/library">
-          My list
-        </a>
         <a className="am-chip-btn" href="#/shared">
           Shared with me
         </a>

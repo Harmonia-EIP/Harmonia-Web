@@ -115,10 +115,10 @@ export default function PresetPage({ id }: { id: number }) {
       if (!token) return requestSignIn()
       if (preset.in_library) {
         await api.removeFromLibrary(token, preset.id)
-        toast({ kind: 'ok', text: 'Removed from your list.' })
+        toast({ kind: 'ok', text: 'Removed from your presets.' })
       } else {
         await api.addToLibrary(token, preset.id)
-        toast({ kind: 'ok', text: 'Added to your list.' })
+        toast({ kind: 'ok', text: 'Added to your presets and the plugin.' })
       }
       // Compteurs et in_library relus depuis le serveur
       await res.reload()
@@ -164,7 +164,7 @@ export default function PresetPage({ id }: { id: number }) {
             </dd>
           </div>
           <div>
-            <dt>In lists</dt>
+            <dt>Added by</dt>
             <dd>{preset.saves_count}</dd>
           </div>
           <div>
@@ -274,12 +274,12 @@ export default function PresetPage({ id }: { id: number }) {
               {preset.in_library ? (
                 <>
                   <ListMinus size={14} strokeWidth={2} />
-                  Remove from my list
+                  Remove from my presets
                 </>
               ) : (
                 <>
                   <ListPlus size={14} strokeWidth={2} />
-                  Add to my list
+                  Add to my presets
                 </>
               )}
             </button>

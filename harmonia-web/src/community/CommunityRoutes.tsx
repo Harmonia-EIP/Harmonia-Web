@@ -1,7 +1,6 @@
 import Frame from './Frame'
 import FriendsPage from './pages/FriendsPage'
 import GalleryPage from './pages/GalleryPage'
-import LibraryPage from './pages/LibraryPage'
 import MyPresetsPage from './pages/MyPresetsPage'
 import NotificationSettingsPage from './pages/NotificationSettingsPage'
 import PresetPage from './pages/PresetPage'
@@ -10,7 +9,7 @@ import { Empty } from './ui'
 
 /**
  * Pages de la partie communautaire, choisies d'après le hash :
- *   #/gallery · #/presets · #/presets/:id · #/shared · #/library
+ *   #/gallery · #/presets · #/presets/:id · #/shared
  *   #/friends · #/notifications/settings
  * Chargé à la demande (code splitting) : la landing ne télécharge pas ce code.
  */
@@ -22,8 +21,8 @@ export default function CommunityRoutes({ segments }: { segments: string[] }) {
       return <GalleryPage />
     case 'shared':
       return <SharedPage />
-    case 'library':
-      return <LibraryPage />
+    case 'library': // ancienne « My list », fusionnée dans My presets
+      return <MyPresetsPage />
     case 'friends':
       return <FriendsPage />
     case 'notifications':

@@ -203,7 +203,7 @@ describe('PresetPage', () => {
     await user.click(
       await screen.findByRole('button', { name: /sign in to rate/i }),
     )
-    await user.click(screen.getByRole('button', { name: /add to my list/i }))
+    await user.click(screen.getByRole('button', { name: /add to my presets/i }))
     expect(session.requestSignIn).toHaveBeenCalledTimes(2)
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
   })
@@ -417,7 +417,7 @@ describe('Comments', () => {
 })
 
 describe('Versions', () => {
-  it('adds a version to my list and opens the private copy', async () => {
+  it('adds a version to my presets and opens the private copy', async () => {
     const user = userEvent.setup()
     mockApi({
       'GET /presets/10': preset(),
@@ -440,7 +440,7 @@ describe('Versions', () => {
     const session = renderAt('#/presets/10?tab=versions')
     const version = (await screen.findByText('cutoff')).closest('li')!
     await user.click(
-      within(version).getByRole('button', { name: 'Add to my list' }),
+      within(version).getByRole('button', { name: 'Add to my presets' }),
     )
     await waitFor(() => expect(window.location.hash).toBe('#/presets/99'))
     expect(session.toast).toHaveBeenCalledWith(
@@ -473,22 +473,75 @@ describe('Gallery', () => {
   })
 })
 
-describe('My list', () => {
-  it('shows the X / 100 counter and removes a preset', async () => {
+describe('My presets (one list, synced with the plugin)', () => {
+  const library = () => ({
+    count: 2,
+    limit: 100,
+    items: [
+      {
+        added_at: '2026-11-02T00:00:00Z',
+        preset: preset({
+          id: 11,
+          name: 'My bass',
+          status: 'private',
+          is_owner: true,
+          in_library: true,
+          author: { id: 1, username: 'ada', avatar_url: null },
+        }),
+      },
+      {
+        added_at: '2026-11-01T00:00:00Z',
+        preset: preset({ in_library: true }),
+      },
+    ],
+  })
+
+  it('shows my presets and the ones I added in a single list', async () => {
+    const user = userEvent.setup()
+    mockApi({ 'GET /library': library() })
+    renderAt('#/presets')
+
+    expect(await screen.findByText('2 / 100')).toBeInTheDocument()
+    const mine = screen.getByText('My bass').closest('article')!
+    const added = screen.getByText('Warm pad').closest('article')!
+    // Le mien : statut modifiable et suppression ; l'autre : retirer
+    expect(within(mine).getByLabelText('Status of My bass')).toBeInTheDocument()
+    expect(
+      within(mine).getByRole('button', { name: 'Delete My bass' }),
+    ).toBeInTheDocument()
+    expect(within(mine).queryByRole('button', { name: 'Remove' })).toBeNull()
+    expect(within(added).getByRole('button', { name: 'Remove' })).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Made by me' }))
+    expect(screen.getByText('My bass')).toBeInTheDocument()
+    expect(screen.queryByText('Warm pad')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Added' }))
+    expect(screen.queryByText('My bass')).toBeNull()
+    expect(screen.getByText('Warm pad')).toBeInTheDocument()
+  })
+
+  it('removes a preset added from someone else', async () => {
     const user = userEvent.setup()
     const calls = mockApi({
-      'GET /library': {
-        count: 1,
-        limit: 100,
-        items: [{ added_at: '2026-11-01T00:00:00Z', preset: preset() }],
-      },
+      'GET /library': library(),
       'DELETE /library/10': null,
     })
-    renderAt('#/library')
+    renderAt('#/presets')
+    await user.click(await screen.findByRole('button', { name: 'Remove' }))
     expect(await screen.findByText('1 / 100')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Remove' }))
-    expect(await screen.findByText('0 / 100')).toBeInTheDocument()
-    expect(calls.some((c) => c.method === 'DELETE')).toBe(true)
+    expect(screen.queryByText('Warm pad')).toBeNull()
+    expect(calls).toContainEqual(
+      expect.objectContaining({ method: 'DELETE', path: '/library/10' }),
+    )
+  })
+
+  it('opens the same list from the old #/library link', async () => {
+    mockApi({ 'GET /library': library() })
+    renderAt('#/library')
+    expect(
+      await screen.findByRole('heading', { name: 'My presets' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'My list' })).toBeNull()
   })
 })
 

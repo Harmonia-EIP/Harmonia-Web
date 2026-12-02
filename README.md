@@ -81,6 +81,13 @@ bundle séparé. Elle utilise les routes `/presets`, `/library`, `/comments`,
 d'erreur sont choisis d'après `error_code` (`community/errors.ts`), jamais
 d'après le texte renvoyé.
 
+**My presets** (`#/presets`) est une seule liste, la même que dans le plugin :
+elle affiche `GET /library` (100 presets maximum). Les presets sauvegardés
+depuis le plugin y sont ajoutés automatiquement par le backend ; ceux des
+autres y arrivent par « Add to my presets ». Mes presets s'y gèrent (statut,
+suppression), ceux des autres se retirent. L'ancienne route `#/library` mène à
+la même page.
+
 **Réglages d'interface** (`components/preferences.ts`) :
 
 - **Couleurs du plugin** : la palette du plugin (3 couleurs + celle
@@ -148,7 +155,7 @@ Harmonia-Web/
             ├── Frame.tsx              Cadre des pages + navigation
             ├── NotificationBell.tsx   Cloche (pastille rafraîchie toutes les 45 s)
             ├── CommunityRoutes.tsx    Choix de la page d'après le hash
-            └── pages/                 Galerie, mes presets, preset, liste, partagés, amis, préférences
+            └── pages/                 Galerie, mes presets (liste du plugin), preset, partagés, amis, préférences
             └── *.css                  Un fichier de styles par composant
 ```
 

@@ -19,7 +19,11 @@ const notif = (over: Partial<api.Notification>): api.Notification => ({
 describe('errorMessage (based on error_code, never on detail)', () => {
   it.each([
     ['PRESET_NOT_FOUND', 404, 'Preset not found or access denied.'],
-    ['LIBRARY_FULL', 409, 'Your list is full (100). Remove a preset first.'],
+    [
+      'LIBRARY_FULL',
+      409,
+      'My presets is full (100, the plugin limit). Remove a preset first.',
+    ],
     ['CANNOT_RATE_OWN', 403, "You can't rate your own preset."],
     ['USER_NOT_FOUND', 404, 'No user with this username.'],
     ['COMMENTS_DISABLED', 403, 'Comments are disabled on a private preset.'],

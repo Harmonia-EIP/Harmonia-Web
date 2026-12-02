@@ -490,6 +490,7 @@
 
 .cm-tabs .am-tab {
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .cm-tab-panel {
