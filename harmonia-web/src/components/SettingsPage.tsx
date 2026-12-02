@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   Bell,
   ChevronRight,
@@ -14,23 +14,23 @@ import Tip from './Tip'
 import { NoticeBox } from './accountUi'
 import { EmailForm, PasswordForm, ProfileForm } from './AccountForms'
 import * as api from './accountApi'
-import type { Notice } from './useAction'
+import { useAction } from './useAction'
 import type { useAuth } from './useAuth'
 import {
   DEFAULT_PALETTE,
-  SITE_ACCENT,
   setPrefs,
   syncPalette,
   usePrefs,
   type TooltipLevel,
 } from './preferences'
 import { href, navigate, useHashLocation } from '../router'
+import { errorMessage } from '../community/errors'
 import './SettingsPage.css'
 
 type Auth = ReturnType<typeof useAuth>
 type Session = NonNullable<Auth['session']>
 
-type Tab = 'profile' | 'email' | 'password' | 'appearance' | 'tooltips'
+type Tab = 'profile' | 'email' | 'password' | 'colours' | 'tooltips'
 
 const TABS: {
   key: Tab
@@ -65,11 +65,11 @@ const TABS: {
     icon: KeyRound,
   },
   {
-    key: 'appearance',
-    label: 'Interface colour',
-    hint: 'Same palette as the plugin',
-    title: 'Interface colour',
-    desc: 'Your 3 colours are shared with the Harmonia plugin: a change here also applies there.',
+    key: 'colours',
+    label: 'Plugin colours',
+    hint: 'Your plugin palette',
+    title: 'Plugin colours',
+    desc: 'The 3 colours of your Harmonia plugin, saved on your account. The selected one is also used on this site.',
     icon: Palette,
   },
   {
@@ -233,7 +233,7 @@ export default function SettingsPage({
                   {key === 'password' && (
                     <PasswordForm session={session} onTokenChange={setToken} />
                   )}
-                  {key === 'appearance' && <ColourSettings session={session} />}
+                  {key === 'colours' && <ColourSettings session={session} />}
                   {key === 'tooltips' && <TooltipSettings />}
                 </div>
               </div>
@@ -245,110 +245,122 @@ export default function SettingsPage({
   )
 }
 
-// ─── Couleur de l'interface ─────────────────────────────────
-
-const SAVE_DELAY = 600
+// ─── Couleurs du plugin ──────────────────────────────────────
 
 function ColourSettings({ session }: { session: Session }) {
   const prefs = usePrefs()
   const palette = prefs.palette ?? DEFAULT_PALETTE
-  const [notice, setNotice] = useState<Notice>(null)
-  const saveTimer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(saveTimer.current), [])
+  const active = prefs.active
+  const current = palette[active - 1]
+  // Couleur en cours de réglage dans le color picker, envoyée sur « Save »
+  const [draft, setDraft] = useState<string | null>(null)
+  const { busy, notice, setNotice, run } = useAction(errorMessage)
+  const editing =
+    draft !== null && draft.toUpperCase() !== current.toUpperCase()
 
-  const fail = () =>
-    setNotice({
-      kind: 'error',
-      text: 'Could not save to your account. The colour applies on this device only.',
+  const select = (id: number) => {
+    if (id === active || busy) return
+    setDraft(null)
+    const previous = active
+    setPrefs({ active: id }) // appliquée tout de suite, annulée si refusée
+    void run(async () => {
+      try {
+        const res = await api.updatePalette(session.token, session.profile.id, {
+          last_color_id: id,
+        })
+        syncPalette(res.palette, res.last_color_id)
+      } catch (e) {
+        setPrefs({ active: previous })
+        throw e
+      }
     })
-
-  const choose = (slot: number) => {
-    setNotice(null)
-    setPrefs({ colour: slot, palette })
-    // Pastille active partagée avec le plugin (rien à envoyer pour le bleu du site)
-    if (slot > 0) {
-      api
-        .updatePalette(session.token, session.profile.id, {
-          last_color_id: slot,
-        })
-        .catch(fail)
-    }
   }
 
-  // Aperçu immédiat, envoi au compte une fois le choix posé
-  const edit = (slot: number, colour: string) => {
-    setNotice(null)
-    const next = palette.map((c, i) => (i === slot - 1 ? colour : c))
-    setPrefs({ palette: next, colour: slot })
-    window.clearTimeout(saveTimer.current)
-    saveTimer.current = window.setTimeout(() => {
-      api
-        .updatePalette(session.token, session.profile.id, {
-          colors: [{ id: slot, color: colour.toUpperCase() }],
-          last_color_id: slot,
-        })
-        .catch(fail)
-    }, SAVE_DELAY)
-  }
-
-  const options = [
-    { slot: 0, colour: SITE_ACCENT, label: 'Harmonia blue', hint: 'Default' },
-    ...palette.map((colour, i) => ({
-      slot: i + 1,
-      colour,
-      label: `Colour ${i + 1}`,
-      hint: colour.toUpperCase(),
-    })),
-  ]
+  const save = () =>
+    run(async () => {
+      if (!draft) return
+      const res = await api.updatePalette(session.token, session.profile.id, {
+        colors: [{ id: active, color: draft.toUpperCase() }],
+      })
+      syncPalette(res.palette, res.last_color_id)
+      setDraft(null)
+      return `Colour ${active} saved.`
+    })
 
   return (
     <>
       <fieldset className="st-fieldset">
-        <legend className="st-legend">Colour of the site</legend>
+        <legend className="st-legend">Selected colour</legend>
         <div className="st-swatches">
-          {options.map(({ slot, colour, label, hint }) => (
-            <label
-              key={slot}
-              className={`st-swatch${prefs.colour === slot ? ' is-active' : ''}`}
-            >
-              <input
-                type="radio"
-                name="st-colour"
-                className="sr-only"
-                checked={prefs.colour === slot}
-                onChange={() => choose(slot)}
-              />
-              <span
-                className="st-swatch-dot"
-                style={{ background: colour }}
-                aria-hidden="true"
-              />
-              <span className="st-swatch-text">
-                <span>{label}</span>
-                <span className="st-swatch-hint">{hint}</span>
-              </span>
-            </label>
-          ))}
+          {palette.map((colour, i) => {
+            const id = i + 1
+            const shown = id === active && editing ? draft : colour
+            return (
+              <label
+                key={id}
+                className={`st-swatch${id === active ? ' is-active' : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="st-colour"
+                  className="sr-only"
+                  checked={id === active}
+                  disabled={busy}
+                  onChange={() => select(id)}
+                />
+                <span
+                  className="st-swatch-dot"
+                  style={{ background: shown }}
+                  aria-hidden="true"
+                />
+                <span className="st-swatch-text">
+                  <span>Colour {id}</span>
+                  <span className="st-swatch-hint">{shown.toUpperCase()}</span>
+                </span>
+              </label>
+            )
+          })}
         </div>
       </fieldset>
 
-      {prefs.colour > 0 && (
-        <div className="st-edit">
-          <label className="st-edit-label" htmlFor="st-colour-input">
-            Edit colour {prefs.colour}
-          </label>
-          <input
-            id="st-colour-input"
-            type="color"
-            className="st-colour-input"
-            value={palette[prefs.colour - 1].toLowerCase()}
-            onChange={(e) => edit(prefs.colour, e.target.value)}
-          />
-          <span className="st-edit-hex">
-            {palette[prefs.colour - 1].toUpperCase()}
+      <div className="st-edit">
+        <label className="st-edit-label" htmlFor="st-colour-input">
+          Edit colour {active}
+        </label>
+        <input
+          id="st-colour-input"
+          type="color"
+          className="st-colour-input"
+          value={(editing ? draft : current).toLowerCase()}
+          onChange={(e) => {
+            setNotice(null)
+            setDraft(e.target.value)
+          }}
+        />
+        <span className="st-edit-hex">
+          {(editing ? draft : current).toUpperCase()}
+        </span>
+        {editing && (
+          <span className="st-edit-actions">
+            <button
+              type="button"
+              className="am-chip-btn"
+              disabled={busy}
+              onClick={save}
+            >
+              {busy ? 'Saving…' : 'Save'}
+            </button>
+            <button
+              type="button"
+              className="am-chip-btn"
+              disabled={busy}
+              onClick={() => setDraft(null)}
+            >
+              Cancel
+            </button>
           </span>
-        </div>
-      )}
+        )}
+      </div>
 
       <p className="am-hint">
         Very dark colours are lightened on the site so text stays readable.

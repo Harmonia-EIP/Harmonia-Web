@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
@@ -30,9 +30,14 @@ const palette = [
   { id: 3, color: '#000080' },
 ]
 
-/** Faux backend : profil, rôle, palette ; garde les appels. */
-function mockBackend() {
+/**
+ * Faux backend : profil, rôle, palette (avec état, comme le vrai) ; garde les
+ * appels. `refusePalette` : PUT palette répond 403 NO_PERMISSION.
+ */
+function mockBackend({ refusePalette = false } = {}) {
   const calls: { method: string; path: string; body: unknown }[] = []
+  const stored = palette.map((p) => ({ ...p }))
+  let lastColorId = 1
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: string, init: RequestInit = {}) => {
@@ -45,8 +50,8 @@ function mockBackend() {
           JSON.stringify({
             ...profile,
             created_at: '2026-01-01T00:00:00Z',
-            palette,
-            last_color_id: 1,
+            palette: stored,
+            last_color_id: lastColorId,
             history: [],
           }),
         )
@@ -55,8 +60,24 @@ function mockBackend() {
         return new Response(JSON.stringify({ role: 'USER' }))
       }
       if (url.pathname === '/profile/1/palette') {
+        if (refusePalette) {
+          return new Response(
+            JSON.stringify({ error_code: 'NO_PERMISSION', detail: 'No' }),
+            { status: 403 },
+          )
+        }
+        const b = body as {
+          colors?: { id: number; color: string }[]
+          last_color_id?: number
+        }
+        for (const c of b.colors ?? []) stored[c.id - 1].color = c.color
+        if (b.last_color_id) lastColorId = b.last_color_id
         return new Response(
-          JSON.stringify({ user_id: 1, palette, last_color_id: 2 }),
+          JSON.stringify({
+            user_id: 1,
+            palette: stored,
+            last_color_id: lastColorId,
+          }),
         )
       }
       return new Response(JSON.stringify({ detail: 'Not found' }), {
@@ -94,8 +115,8 @@ describe('preferences', () => {
     expect(readableAccent('#4ea1ff')).toEqual([78, 161, 255])
   })
 
-  it('applies the account colour only when signed in', () => {
-    setPrefs({ colour: 2, palette: ['#ff0000', '#00ff00', '#0000ff'] })
+  it('applies the selected plugin colour only when signed in', () => {
+    setPrefs({ active: 2, palette: ['#ff0000', '#00ff00', '#0000ff'] })
     applyInterface(getPrefs(), false)
     expect(accentVar()).toBe('')
     applyInterface(getPrefs(), true)
@@ -103,20 +124,23 @@ describe('preferences', () => {
     expect(document.documentElement.dataset.tooltips).toBe('all')
   })
 
-  it('follows the colour picked in the plugin, unless the site blue is used', () => {
+  it('copies the palette and selected colour returned by the API', () => {
     syncPalette(palette, 3)
     expect(getPrefs()).toMatchObject({
-      colour: 0,
+      active: 3,
       palette: ['#FF3B5C', '#22E58A', '#000080'],
     })
-    setPrefs({ colour: 1 })
-    syncPalette(palette, 3)
-    expect(getPrefs().colour).toBe(3)
+    // Palette incomplète : couleurs par défaut du backend
+    syncPalette([{ id: 2, color: '#123456' }], null)
+    expect(getPrefs()).toMatchObject({
+      active: 1,
+      palette: ['#00D4FF', '#123456', '#9AA5B8'],
+    })
   })
 
   it('ignores a corrupted stored value', () => {
-    setPrefs({ tooltips: 'loud' as never, colour: 9 })
-    expect(getPrefs()).toMatchObject({ tooltips: 'all', colour: 0 })
+    setPrefs({ tooltips: 'loud' as never, active: 9 })
+    expect(getPrefs()).toMatchObject({ tooltips: 'all', active: 1 })
   })
 })
 
@@ -164,17 +188,17 @@ describe('Settings page', () => {
     expect(window.location.hash).toBe('#/settings?tab=password')
   })
 
-  it('switches the interface to a colour of the account palette', async () => {
+  it('uses the plugin colour and selects another one', async () => {
     const user = userEvent.setup()
     const calls = mockBackend()
-    signedInAt('#/settings?tab=appearance')
+    signedInAt('#/settings?tab=colours')
 
-    // Palette du compte chargée depuis /profile/me
-    const green = await screen.findByRole('radio', { name: /colour 2/i })
-    expect(accentVar()).toBe('')
+    // Dès la connexion, le site prend palette[last_color_id]
+    const red = await screen.findByRole('radio', { name: /colour 1/i })
+    await waitFor(() => expect(accentVar()).toBe('255 59 92'))
+    expect(red).toBeChecked()
 
-    await user.click(green)
-    expect(green).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: /colour 2/i }))
     expect(accentVar()).toBe('34 229 138')
     await waitFor(() =>
       expect(calls).toContainEqual({
@@ -183,12 +207,58 @@ describe('Settings page', () => {
         body: { last_color_id: 2 },
       }),
     )
+    expect(getPrefs().active).toBe(2)
+  })
 
-    // Retour au bleu du site : rien n'est envoyé au compte
-    const sent = calls.length
-    await user.click(screen.getByRole('radio', { name: /harmonia blue/i }))
-    expect(accentVar()).toBe('')
-    expect(calls.length).toBe(sent)
+  it('sends an edited colour only when it is saved', async () => {
+    const user = userEvent.setup()
+    const calls = mockBackend()
+    signedInAt('#/settings?tab=colours')
+
+    const picker = await screen.findByLabelText('Edit colour 1')
+    fireEvent.input(picker, { target: { value: '#123456' } })
+    fireEvent.input(picker, { target: { value: '#abcdef' } })
+    // Rien n'est envoyé pendant le réglage
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false)
+
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Colour 1 saved.')).toBeInTheDocument()
+    expect(calls.filter((c) => c.method === 'PUT')).toEqual([
+      {
+        method: 'PUT',
+        path: '/profile/1/palette',
+        body: { colors: [{ id: 1, color: '#ABCDEF' }] },
+      },
+    ])
+    // La palette affichée est celle renvoyée par l'API
+    expect(getPrefs().palette?.[0]).toBe('#ABCDEF')
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+  })
+
+  it('cancels an edit without sending anything', async () => {
+    const user = userEvent.setup()
+    const calls = mockBackend()
+    signedInAt('#/settings?tab=colours')
+
+    const picker = await screen.findByLabelText('Edit colour 1')
+    fireEvent.input(picker, { target: { value: '#123456' } })
+    expect(screen.getAllByText('#123456').length).toBeGreaterThan(0)
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByText('#123456')).toBeNull()
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false)
+  })
+
+  it('goes back to the previous colour when the API refuses', async () => {
+    const user = userEvent.setup()
+    mockBackend({ refusePalette: true })
+    signedInAt('#/settings?tab=colours')
+
+    await user.click(await screen.findByRole('radio', { name: /colour 3/i }))
+    expect(
+      await screen.findByText("You don't have permission to do this."),
+    ).toBeInTheDocument()
+    expect(getPrefs().active).toBe(1)
+    expect(screen.getByRole('radio', { name: /colour 1/i })).toBeChecked()
   })
 
   it('shows only the tooltips allowed by the chosen level', async () => {

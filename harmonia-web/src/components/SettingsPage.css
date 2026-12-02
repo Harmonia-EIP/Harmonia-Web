@@ -55,7 +55,7 @@
 /* ── Couleur ─────────────────────────────────────────────── */
 .st-swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 10px;
 }
 
@@ -124,6 +124,7 @@
 
 .st-edit {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   margin-top: 18px;
@@ -151,6 +152,12 @@
   font-family: 'Azeret Mono', monospace;
   font-size: 12px;
   color: var(--hm-ink-dim);
+}
+
+.st-edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }
 
 /* ── Info-bulles ─────────────────────────────────────────── */

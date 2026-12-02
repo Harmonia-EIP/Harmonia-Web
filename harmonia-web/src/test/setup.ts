@@ -9,7 +9,7 @@ window.scrollTo = () => {}
 afterEach(() => {
   cleanup()
   // Les préférences vivent en mémoire : on repart des valeurs par défaut
-  setPrefs({ tooltips: 'all', colour: 0, palette: null })
+  setPrefs({ tooltips: 'all', palette: null, active: 1 })
   document.documentElement.removeAttribute('style')
   localStorage.clear()
   window.location.hash = ''
