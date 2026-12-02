@@ -5,13 +5,20 @@ import { useAction } from '../../components/useAction'
 import * as api from '../api'
 import { errorMessage } from '../errors'
 import { displayName, formatDate } from '../format'
-import Frame, { PageHead, SignInGate } from '../Frame'
+import { SignInGate } from '../Frame'
 import { useCommunity } from '../session'
-import { AuthorChip, ConfirmDialog, Empty, ErrorState, Loading } from '../ui'
+import {
+  AuthorChip,
+  ConfirmDialog,
+  Empty,
+  ErrorState,
+  Loading,
+  SectionHead,
+} from '../ui'
 import { useResource } from '../useResource'
 
 /** Amis (F25) : liste, demandes reçues / envoyées, ajout par pseudo. */
-export default function FriendsPage() {
+export default function FriendsSection() {
   const { token, toast } = useCommunity()
   const friends = useResource(
     token ? () => api.getFriends(token) : null,
@@ -47,8 +54,8 @@ export default function FriendsPage() {
   }
 
   return (
-    <Frame active="friends">
-      <PageHead
+    <>
+      <SectionHead
         title="Friends"
         lead="Friends can see the presets you share with them."
       />
@@ -192,7 +199,7 @@ export default function FriendsPage() {
           }}
         />
       )}
-    </Frame>
+    </>
   )
 }
 

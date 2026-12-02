@@ -7,18 +7,20 @@ import { useCommunity } from './session'
 import '../components/ProjectPage.css' // cadre de page (hm-project-*, hm-section-*)
 import '../components/AccountPage.css' // ac-chip, ac-danger, ac-params…
 
-type NavKey = 'gallery' | 'mine' | 'shared' | 'friends' | null
+type NavKey = 'mine' | 'history' | 'shared' | 'friends' | 'gallery' | null
 
+/** Même ordre que les sections de la page compte, puis la galerie. */
 const LINKS: {
   key: Exclude<NavKey, null>
   label: string
   to: string
   auth: boolean
 }[] = [
-  { key: 'gallery', label: 'Gallery', to: routes.gallery, auth: false },
   { key: 'mine', label: 'My presets', to: routes.myPresets, auth: true },
+  { key: 'history', label: 'History', to: routes.history, auth: true },
   { key: 'shared', label: 'Shared with me', to: routes.shared, auth: true },
   { key: 'friends', label: 'Friends', to: routes.friends, auth: true },
+  { key: 'gallery', label: 'Gallery', to: routes.gallery, auth: false },
 ]
 
 /** Cadre commun des pages communautaires : fond, navigation, pied de page. */

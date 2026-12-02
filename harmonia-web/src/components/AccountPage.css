@@ -916,14 +916,198 @@
   }
 }
 
-/* Liens vers la partie communautaire */
-.ac-community-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 8px 0 32px;
+/* ── Espace perso : profil, onglets, sections ───────────────
+   Vue d'ensemble : grand profil + stats. Une section ouverte : le profil
+   se réduit, les stats se replient, la section apparaît en dessous. */
+.ac-hero,
+.ac-hero .am-avatar,
+.ac-name,
+.ac-hero-actions {
+  transition:
+    padding 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    gap 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    font-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.45s ease;
 }
 
-.ac-community-links a {
+.ac-fullname,
+.ac-hero-meta {
+  display: grid;
+  max-height: 60px;
+  overflow: hidden;
+  transition:
+    max-height 0.4s ease,
+    margin 0.4s ease,
+    opacity 0.3s ease;
+}
+
+.ac-hero.is-compact {
+  padding: 16px 22px;
+  gap: 16px;
+}
+
+.ac-hero.is-compact .am-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 20px;
+  box-shadow: 0 0 0 4px rgb(var(--hm-accent-rgb) / 0.08);
+}
+
+.ac-hero.is-compact .ac-name {
+  font-size: 24px;
+}
+
+.ac-hero.is-compact .ac-fullname,
+.ac-hero.is-compact .ac-hero-meta {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+}
+
+.ac-hero.is-compact .ac-hero-actions {
+  flex-direction: row;
+  align-self: center;
+}
+
+/* Onglets des sections */
+.ac-sections {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 28px;
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--hm-line);
+  background: rgba(255, 255, 255, 0.02);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ac-section-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--hm-ink-dim);
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ac-section-tab:hover {
+  color: var(--hm-ink);
+}
+
+.ac-section-tab.is-active {
+  color: #eaf3ff;
+  border-color: rgb(var(--hm-accent-rgb) / 0.45);
+  background: rgb(var(--hm-accent-rgb) / 0.14);
+}
+
+/* La galerie ouvre une autre page : séparée des sections */
+.ac-section-tab--page {
+  margin-left: 4px;
+  border-left: 1px solid var(--hm-line);
+  border-radius: 0 999px 999px 0;
+}
+
+.ac-section-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--hm-ink-dim);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.ac-section-close:hover {
+  color: var(--hm-ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ac-section-tab:focus-visible,
+.ac-section-close:focus-visible {
+  outline: 2px solid var(--hm-blue);
+  outline-offset: 2px;
+}
+
+/* Stats : repliées (hauteur animée) quand une section est ouverte */
+.ac-overview {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.35s ease;
+}
+
+.ac-overview[data-open='false'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.ac-overview-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Section ouverte : arrive en glissant */
+.ac-section {
+  animation: ac-section-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes ac-section-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Tri de l'historique : libellés sur une ligne */
+.ac-sort .am-tab {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .ac-sections {
+    border-radius: 18px;
+  }
+
+  .ac-section-tab--page {
+    border-left: 0;
+    border-radius: 999px;
+  }
+
+  .ac-hero.is-compact .ac-hero-actions {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-hero,
+  .ac-hero .am-avatar,
+  .ac-name,
+  .ac-hero-actions,
+  .ac-fullname,
+  .ac-hero-meta,
+  .ac-overview {
+    transition: none;
+  }
+
+  .ac-section {
+    animation: none;
+  }
 }

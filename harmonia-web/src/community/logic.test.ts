@@ -88,8 +88,8 @@ describe('notifications', () => {
     ['proposal', '#/presets/7?tab=versions'],
     ['rating', '#/presets/7'],
     ['share', '#/presets/7'],
-    ['friend_request', '#/friends?tab=incoming'],
-    ['friend_accepted', '#/friends'],
+    ['friend_request', '#/account?section=friends'],
+    ['friend_accepted', '#/account?section=friends'],
   ])('%s opens %s', (type, target) => {
     expect(notificationTarget(notif({ type }))).toBe(target)
   })

@@ -1,16 +1,16 @@
 import Frame from './Frame'
-import FriendsPage from './pages/FriendsPage'
 import GalleryPage from './pages/GalleryPage'
-import MyPresetsPage from './pages/MyPresetsPage'
 import NotificationSettingsPage from './pages/NotificationSettingsPage'
 import PresetPage from './pages/PresetPage'
-import SharedPage from './pages/SharedPage'
+import { routes } from '../router'
+import { useLayoutEffect } from 'react'
 import { Empty } from './ui'
 
 /**
  * Pages de la partie communautaire, choisies d'après le hash :
- *   #/gallery · #/presets · #/presets/:id · #/shared
- *   #/friends · #/notifications/settings
+ *   #/gallery · #/presets/:id · #/notifications/settings
+ * Les anciennes pages #/presets, #/shared, #/friends, #/library, #/history
+ * sont devenues des sections de la page compte : on y redirige.
  * Chargé à la demande (code splitting) : la landing ne télécharge pas ce code.
  */
 export default function CommunityRoutes({ segments }: { segments: string[] }) {
@@ -20,15 +20,17 @@ export default function CommunityRoutes({ segments }: { segments: string[] }) {
     case 'gallery':
       return <GalleryPage />
     case 'shared':
-      return <SharedPage />
+      return <Redirect to={routes.shared} />
     case 'library': // ancienne « My list », fusionnée dans My presets
-      return <MyPresetsPage />
+      return <Redirect to={routes.myPresets} />
     case 'friends':
-      return <FriendsPage />
+      return <Redirect to={routes.friends} />
+    case 'history':
+      return <Redirect to={routes.history} />
     case 'notifications':
       return <NotificationSettingsPage />
     case 'presets': {
-      if (!sub) return <MyPresetsPage />
+      if (!sub) return <Redirect to={routes.myPresets} />
       const id = Number(sub)
       if (Number.isInteger(id) && id > 0) return <PresetPage key={id} id={id} />
       break
@@ -40,4 +42,12 @@ export default function CommunityRoutes({ segments }: { segments: string[] }) {
       <Empty>Page or resource not found.</Empty>
     </Frame>
   )
+}
+
+/** Remplace l'entrée d'historique (le bouton retour ne reboucle pas). */
+function Redirect({ to }: { to: string }) {
+  useLayoutEffect(() => {
+    window.location.replace(to)
+  }, [to])
+  return null
 }

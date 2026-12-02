@@ -72,7 +72,7 @@ quel hébergeur, sans configuration serveur.
 | ------------ | -------------- | --------------------------------------------------------------------------- |
 | `#/`         | `Landing`      | Hero, téléchargements, guide d'installation, accès au compte                |
 | `#/project`  | `ProjectPage`  | Présentation : pipeline, composants, stack, dépôts, lien vers les métriques |
-| `#/account`  | `AccountPage`  | Profil, statistiques, historique des générations                            |
+| `#/account`  | `AccountPage`  | Profil, statistiques et sections (`?section=`, voir plus bas)               |
 | `#/settings` | `SettingsPage` | Profil, e-mail, mot de passe, couleurs du plugin, info-bulles (`?tab=`)     |
 
 La partie communautaire (`src/community/`) est chargée à la demande dans un
@@ -81,12 +81,22 @@ bundle séparé. Elle utilise les routes `/presets`, `/library`, `/comments`,
 d'erreur sont choisis d'après `error_code` (`community/errors.ts`), jamais
 d'après le texte renvoyé.
 
-**My presets** (`#/presets`) est une seule liste, la même que dans le plugin :
+**Page compte** : un grand profil avec les statistiques de génération. Les
+onglets **My presets**, **History**, **Shared with me** et **Friends** ouvrent
+une section sous le profil (`#/account?section=presets|history|shared|friends`) :
+le profil se réduit et les statistiques se replient, avec une animation. Les
+anciennes routes `#/presets`, `#/history`, `#/shared`, `#/friends` et
+`#/library` redirigent vers la section. La galerie (`#/gallery`, publique) et
+la page d'un preset (`#/presets/:id`) restent des pages.
+
+**History** : chaque génération peut être sauvegardée dans My presets
+(`POST /presets`), en Private, partagée avec des amis ou publiée directement.
+
+**My presets** est une seule liste, la même que dans le plugin :
 elle affiche `GET /library` (100 presets maximum). Les presets sauvegardés
 depuis le plugin y sont ajoutés automatiquement par le backend ; ceux des
 autres y arrivent par « Add to my presets ». Mes presets s'y gèrent (statut,
-suppression), ceux des autres se retirent. L'ancienne route `#/library` mène à
-la même page.
+suppression), ceux des autres se retirent.
 
 **Réglages d'interface** (`components/preferences.ts`) :
 
@@ -126,7 +136,8 @@ Harmonia-Web/
         └── components/
             ├── Landing.tsx            Page d'accueil
             ├── ProjectPage.tsx        Page de présentation du projet
-            ├── AccountPage.tsx        Page compte (stats, historique)
+            ├── AccountPage.tsx        Page compte (profil, stats, onglets des sections)
+            ├── HistorySection.tsx     Section History (générations, sauvegarde en preset)
             ├── SettingsPage.tsx       Page réglages (compte, couleurs du plugin, info-bulles)
             ├── PageFrame.tsx          Cadre commun des pages compte et réglages
             ├── preferences.ts         Palette du plugin (copie locale) et info-bulles
@@ -155,7 +166,7 @@ Harmonia-Web/
             ├── Frame.tsx              Cadre des pages + navigation
             ├── NotificationBell.tsx   Cloche (pastille rafraîchie toutes les 45 s)
             ├── CommunityRoutes.tsx    Choix de la page d'après le hash
-            └── pages/                 Galerie, mes presets (liste du plugin), preset, partagés, amis, préférences
+            └── pages/                 Galerie, preset, préférences ; sections du compte (mes presets, partagés, amis)
             └── *.css                  Un fichier de styles par composant
 ```
 

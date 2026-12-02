@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { UserMinus } from 'lucide-react'
 import { Field, NoticeBox } from '../../components/accountUi'
 import { useAction } from '../../components/useAction'
+import { routes } from '../../router'
 import * as api from '../api'
 import { errorMessage } from '../errors'
 import { STATUS_LABELS, displayName, formatDate } from '../format'
@@ -172,8 +173,8 @@ export function SharesDialog({ preset, onClose, onChanged }: DialogProps) {
         <Loading />
       ) : friends.data.length === 0 ? (
         <Empty>
-          You have no friends yet. <a href="#/friends">Add some</a> to share
-          presets with them.
+          You have no friends yet. <a href={routes.friends}>Add some</a> to
+          share presets with them.
         </Empty>
       ) : candidates.length === 0 ? (
         <Empty>Already shared with all your friends.</Empty>
@@ -430,8 +431,8 @@ export function SavePresetDialog({
             <Loading />
           ) : friends.data.length === 0 ? (
             <Empty>
-              You have no friends yet. <a href="#/friends">Add some</a> to share
-              presets with them.
+              You have no friends yet. <a href={routes.friends}>Add some</a> to
+              share presets with them.
             </Empty>
           ) : (
             <FriendPicker

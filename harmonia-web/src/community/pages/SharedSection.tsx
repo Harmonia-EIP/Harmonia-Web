@@ -1,15 +1,21 @@
-import { href, navigate, useHashLocation } from '../../router'
+import { useState } from 'react'
 import * as api from '../api'
-import Frame, { PageHead, SignInGate } from '../Frame'
+import { SignInGate } from '../Frame'
 import { useCommunity } from '../session'
-import { Empty, ErrorState, Loading, Pagination, PresetRow } from '../ui'
+import {
+  Empty,
+  ErrorState,
+  Loading,
+  Pagination,
+  PresetRow,
+  SectionHead,
+} from '../ui'
 import { useResource } from '../useResource'
 
 /** « Partagés avec moi » (F26) : presets que mes amis ont partagés avec moi. */
-export default function SharedPage() {
+export default function SharedSection() {
   const { token } = useCommunity()
-  const { query } = useHashLocation()
-  const page = Math.max(1, Number(query.get('page')) || 1)
+  const [page, setPage] = useState(1)
 
   const res = useResource(
     token ? () => api.getSharedWithMe(token, page) : null,
@@ -17,8 +23,8 @@ export default function SharedPage() {
   )
 
   return (
-    <Frame active="shared">
-      <PageHead
+    <>
+      <SectionHead
         title="Shared with me"
         lead="Presets your friends chose to share with you."
       />
@@ -41,10 +47,10 @@ export default function SharedPage() {
             page={res.data.page}
             total={res.data.total}
             pageSize={res.data.page_size}
-            onPage={(n) => navigate(href('/shared', { page: n }))}
+            onPage={setPage}
           />
         </>
       )}
-    </Frame>
+    </>
   )
 }

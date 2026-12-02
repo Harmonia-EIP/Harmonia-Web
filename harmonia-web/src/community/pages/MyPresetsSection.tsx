@@ -4,9 +4,16 @@ import { routes } from '../../router'
 import * as api from '../api'
 import { errorMessage } from '../errors'
 import { STATUS_LABELS } from '../format'
-import Frame, { PageHead, SignInGate } from '../Frame'
+import { SignInGate } from '../Frame'
 import { useCommunity } from '../session'
-import { ConfirmDialog, Empty, ErrorState, Loading, PresetRow } from '../ui'
+import {
+  ConfirmDialog,
+  Empty,
+  ErrorState,
+  Loading,
+  PresetRow,
+  SectionHead,
+} from '../ui'
 import { useResource } from '../useResource'
 
 const STATUSES: api.PresetStatus[] = ['private', 'shared', 'published']
@@ -28,7 +35,7 @@ const FILTERS: { key: Filter; label: string }[] = [
  * - Mes presets : statut, ouvrir, supprimer (partout).
  * - Ceux des autres : ouvrir, retirer de la liste.
  */
-export default function MyPresetsPage() {
+export default function MyPresetsSection() {
   const { token, toast } = useCommunity()
   const [filter, setFilter] = useState<Filter>('all')
   const [toDelete, setToDelete] = useState<api.PresetDetail | null>(null)
@@ -100,8 +107,8 @@ export default function MyPresetsPage() {
   )
 
   return (
-    <Frame active="mine">
-      <PageHead
+    <>
+      <SectionHead
         title="My presets"
         lead="The same list as in the plugin: the presets you save from the plugin, and the ones you add from other people."
       >
@@ -112,7 +119,7 @@ export default function MyPresetsPage() {
             {res.data.count} / {res.data.limit}
           </span>
         )}
-      </PageHead>
+      </SectionHead>
 
       {!token ? (
         <SignInGate what="your presets" />
@@ -231,6 +238,6 @@ export default function MyPresetsPage() {
           }}
         />
       )}
-    </Frame>
+    </>
   )
 }

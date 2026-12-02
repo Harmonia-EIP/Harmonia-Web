@@ -55,10 +55,12 @@ export const routes = {
   project: '#/project',
   account: '#/account',
   settings: '#/settings',
-  myPresets: '#/presets',
+  // Sections de la page compte (« My presets », « History »…)
+  myPresets: '#/account?section=presets',
+  history: '#/account?section=history',
+  shared: '#/account?section=shared',
+  friends: '#/account?section=friends',
   gallery: '#/gallery',
-  shared: '#/shared',
-  friends: '#/friends',
   notificationSettings: '#/notifications/settings',
   preset: (
     id: number,

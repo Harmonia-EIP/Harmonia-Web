@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -5,6 +6,8 @@ import type { Profile } from '../components/accountApi'
 import type * as api from './api'
 import CommunityRoutes from './CommunityRoutes'
 import NotificationBell from './NotificationBell'
+import FriendsSection from './pages/FriendsSection'
+import MyPresetsSection from './pages/MyPresetsSection'
 import { CommunityContext, type CommunitySession } from './session'
 
 vi.mock('../components/WavesCanvas', () => ({ default: () => null }))
@@ -135,6 +138,23 @@ function renderAt(hash: string, session: Partial<CommunitySession> = {}) {
     </CommunityContext.Provider>,
   )
   return value
+}
+
+/** Une section de la page compte, seule, avec la session voulue. */
+function renderSection(node: ReactNode) {
+  render(
+    <CommunityContext.Provider
+      value={{
+        token: 'tok',
+        me,
+        isModerator: false,
+        requestSignIn: vi.fn(),
+        toast: vi.fn(),
+      }}
+    >
+      {node}
+    </CommunityContext.Provider>,
+  )
 }
 
 afterEach(() => {
@@ -299,7 +319,7 @@ describe('PresetPage', () => {
     await waitFor(() =>
       expect(calls.some((c) => c.method === 'DELETE')).toBe(true),
     )
-    expect(window.location.hash).toBe('#/presets')
+    expect(window.location.hash).toBe('#/account?section=presets')
   })
 
   it('shows moderation buttons to ADMIN / STAFF only', async () => {
@@ -527,7 +547,7 @@ describe('My presets (one list, synced with the plugin)', () => {
   it('shows my presets and the ones I added in a single list', async () => {
     const user = userEvent.setup()
     mockApi({ 'GET /library': library() })
-    renderAt('#/presets')
+    renderSection(<MyPresetsSection />)
 
     expect(await screen.findByText('2 / 100')).toBeInTheDocument()
     const mine = screen.getByText('My bass').closest('article')!
@@ -554,7 +574,7 @@ describe('My presets (one list, synced with the plugin)', () => {
       'GET /library': library(),
       'DELETE /library/10': null,
     })
-    renderAt('#/presets')
+    renderSection(<MyPresetsSection />)
     await user.click(await screen.findByRole('button', { name: 'Remove' }))
     expect(await screen.findByText('1 / 100')).toBeInTheDocument()
     expect(screen.queryByText('Warm pad')).toBeNull()
@@ -563,13 +583,18 @@ describe('My presets (one list, synced with the plugin)', () => {
     )
   })
 
-  it('opens the same list from the old #/library link', async () => {
-    mockApi({ 'GET /library': library() })
-    renderAt('#/library')
-    expect(
-      await screen.findByRole('heading', { name: 'My presets' }),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'My list' })).toBeNull()
+  it.each([
+    ['#/library', '#/account?section=presets'],
+    ['#/presets', '#/account?section=presets'],
+    ['#/history', '#/account?section=history'],
+    ['#/shared', '#/account?section=shared'],
+    ['#/friends', '#/account?section=friends'],
+  ])('sends the old %s page to the account section', async (from, to) => {
+    const replace = vi.fn()
+    vi.stubGlobal('location', { ...window.location, replace })
+    renderAt(from)
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(to))
+    vi.unstubAllGlobals()
   })
 })
 
@@ -584,7 +609,7 @@ describe('Friends', () => {
         friend: { ...bob, since: '2026-12-01T00:00:00Z' },
       },
     })
-    renderAt('#/friends')
+    renderSection(<FriendsSection />)
     await user.type(await screen.findByLabelText('Add by username'), 'bob')
     await user.click(screen.getByRole('button', { name: /send request/i }))
     expect(
@@ -606,7 +631,7 @@ describe('Friends', () => {
         })
       },
     })
-    renderAt('#/friends')
+    renderSection(<FriendsSection />)
     await user.type(await screen.findByLabelText('Add by username'), 'ghost')
     await user.click(screen.getByRole('button', { name: /send request/i }))
     expect(

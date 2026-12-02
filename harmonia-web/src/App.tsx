@@ -33,9 +33,11 @@ const CONTACT_EMAIL = 'harmoniaeip@gmail.com'
 const COMMUNITY_ROOTS = new Set([
   'gallery',
   'presets',
+  // Anciennes pages, redirigées vers les sections de la page compte
   'shared',
-  'library', // redirigé vers My presets
+  'library',
   'friends',
+  'history',
   'notifications',
 ])
 
@@ -110,8 +112,8 @@ export default function App() {
   const openAuth = useCallback(() => setAuthOpen(true), [])
   const onAuthSuccess = useCallback(() => {
     setAuthOpen(false)
-    // Sur une page communautaire ou les réglages, on reste où on est
-    if (!isCommunity && root !== 'settings') goAccount()
+    // Sur une page communautaire, le compte ou les réglages : on reste là
+    if (!isCommunity && root !== 'settings' && root !== 'account') goAccount()
   }, [goAccount, isCommunity, root])
 
   // Connecté : page compte. Déconnecté : modale de connexion.

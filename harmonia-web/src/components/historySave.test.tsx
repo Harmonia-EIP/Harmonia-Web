@@ -117,7 +117,7 @@ async function openSaveDialog(name = 'Dark bass') {
     'harmonia.session',
     JSON.stringify({ token: 'tok', profile }),
   )
-  window.location.hash = '#/account'
+  window.location.hash = '#/account?section=history'
   render(<App />)
   await user.click(
     await screen.findByRole('button', { name: new RegExp(name) }),
@@ -215,5 +215,53 @@ describe('Save a generation from the history', () => {
         screen.getByRole('link', { name: /Open preset · Private/ }),
       ).toBeInTheDocument(),
     )
+  })
+})
+
+describe('Account page sections', () => {
+  it('shrinks the profile and opens a section below it', async () => {
+    const user = userEvent.setup()
+    mockBackend()
+    localStorage.setItem(
+      'harmonia.session',
+      JSON.stringify({ token: 'tok', profile }),
+    )
+    window.location.hash = '#/account'
+    const { container } = render(<App />)
+
+    const hero = await screen.findByRole('heading', { name: 'ada', level: 1 })
+    const header = hero.closest('header')!
+    const overview = container.querySelector('.ac-overview')!
+    expect(header).not.toHaveClass('is-compact')
+    expect(overview).toHaveAttribute('data-open', 'true')
+
+    // Onglets : My presets en premier, la galerie reste une page
+    const tabs = within(screen.getByRole('navigation', { name: 'My space' }))
+    expect(tabs.getAllByRole('link').map((l) => l.textContent)).toEqual([
+      'My presets',
+      'History',
+      'Shared with me',
+      'Friends',
+      'Gallery',
+    ])
+    expect(tabs.getByRole('link', { name: 'Gallery' })).toHaveAttribute(
+      'href',
+      '#/gallery',
+    )
+
+    await user.click(tabs.getByRole('link', { name: 'History' }))
+    expect(
+      await screen.findByRole('heading', { name: 'History', level: 2 }),
+    ).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/account?section=history')
+    expect(header).toHaveClass('is-compact')
+    expect(overview).toHaveAttribute('data-open', 'false')
+
+    // Re-cliquer l'onglet ouvert : retour à la vue d'ensemble
+    await user.click(tabs.getByRole('link', { name: 'History' }))
+    await waitFor(() => expect(header).not.toHaveClass('is-compact'))
+    expect(
+      screen.queryByRole('heading', { name: 'History', level: 2 }),
+    ).toBeNull()
   })
 })

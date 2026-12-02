@@ -111,7 +111,7 @@ export function notificationTarget(n: Notification): string {
     case 'share':
       return presetId ? routes.preset(presetId) : routes.myPresets
     case 'friend_request':
-      return `${routes.friends}?tab=incoming`
+      return routes.friends
     case 'friend_accepted':
       return routes.friends
     default:
