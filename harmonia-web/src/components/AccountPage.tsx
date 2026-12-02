@@ -4,10 +4,12 @@ import {
   ChevronDown,
   Copy,
   Cpu,
+  ExternalLink,
   LogOut,
   Search,
   Settings,
   Trash2,
+  Upload,
 } from 'lucide-react'
 import PageFrame from './PageFrame'
 import Tip from './Tip'
@@ -28,6 +30,10 @@ import {
   toDate,
 } from './accountUtils'
 import type { useAuth } from './useAuth'
+import { routes } from '../router'
+import { STATUS_LABELS, historyBadges } from '../community/format'
+import { SavePresetDialog } from '../community/pages/PresetDialogs'
+import type { PresetDetail } from '../community/api'
 
 type Auth = ReturnType<typeof useAuth>
 
@@ -419,6 +425,8 @@ function HistoryCard({
 }) {
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState<PresetDetail | null>(null)
   const { busy, notice, run } = useAction()
 
   const params = useMemo(
@@ -427,6 +435,14 @@ function HistoryCard({
   )
   const rows = Object.entries(params)
   const model = modelLabel(entry)
+  // Un preset ne garde que les valeurs numériques finies
+  const numeric = Object.fromEntries(
+    rows.filter(
+      (r): r is [string, number] =>
+        typeof r[1] === 'number' && Number.isFinite(r[1]),
+    ),
+  )
+  const canSave = Object.keys(numeric).length > 0
 
   return (
     <article className={`ac-entry${open ? ' is-open' : ''}`}>
@@ -505,6 +521,23 @@ function HistoryCard({
           )}
 
           <div className="ac-entry-actions">
+            {saved ? (
+              <a className="am-chip-btn" href={routes.preset(saved.id)}>
+                <ExternalLink size={14} strokeWidth={2} />
+                Open preset · {STATUS_LABELS[saved.status]}
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="am-chip-btn"
+                disabled={!canSave}
+                onClick={() => setSaving(true)}
+              >
+                <Upload size={14} strokeWidth={2} />
+                Save to My presets
+              </button>
+            )}
+
             <button
               type="button"
               className="am-chip-btn"
@@ -558,6 +591,16 @@ function HistoryCard({
           </div>
           <NoticeBox notice={notice} />
         </div>
+      )}
+
+      {saving && (
+        <SavePresetDialog
+          name={entry.name}
+          parameters={numeric}
+          badges={historyBadges(entry.type)}
+          onClose={() => setSaving(false)}
+          onSaved={setSaved}
+        />
       )}
     </article>
   )

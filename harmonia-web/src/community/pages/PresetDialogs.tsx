@@ -26,7 +26,6 @@ export function EditPresetDialog({ preset, onClose, onChanged }: DialogProps) {
   const [description, setDescription] = useState(preset.description ?? '')
   const [tags, setTags] = useState<string[]>(preset.tags)
   const { busy, notice, run } = useAction(errorMessage)
-  const tagList = useResource(() => api.getTags(), 'tags')
 
   const changes: api.PresetChanges = {}
   if (name.trim() !== preset.name) changes.name = name.trim()
@@ -35,15 +34,6 @@ export function EditPresetDialog({ preset, onClose, onChanged }: DialogProps) {
   if ([...tags].sort().join() !== [...preset.tags].sort().join())
     changes.tags = tags
   const dirty = Object.keys(changes).length > 0
-
-  const toggleTag = (slug: string) =>
-    setTags((prev) =>
-      prev.includes(slug)
-        ? prev.filter((t) => t !== slug)
-        : prev.length >= api.LIMITS.tags
-          ? prev
-          : [...prev, slug],
-    )
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -82,36 +72,7 @@ export function EditPresetDialog({ preset, onClose, onChanged }: DialogProps) {
           onChange={(e) => setDescription(e.target.value)}
         />
 
-        <fieldset className="cm-chipset">
-          <legend className="hm-field-label">
-            Tags ({tags.length}/{api.LIMITS.tags})
-          </legend>
-          {tagList.error ? (
-            <ErrorState error={tagList.error} />
-          ) : !tagList.data ? (
-            <Loading label="Loading tags…" />
-          ) : (
-            tagList.data.map((t) => {
-              const checked = tags.includes(t.slug)
-              const full = !checked && tags.length >= api.LIMITS.tags
-              return (
-                <label
-                  key={t.slug}
-                  className={`ac-chip${checked ? ' is-active' : ''}${full ? ' is-disabled' : ''}`}
-                >
-                  <input
-                    type="checkbox"
-                    className="sr-only"
-                    checked={checked}
-                    disabled={full}
-                    onChange={() => toggleTag(t.slug)}
-                  />
-                  {t.label}
-                </label>
-              )
-            })
-          )}
-        </fieldset>
+        <TagPicker tags={tags} onChange={setTags} />
 
         <NoticeBox notice={notice} />
         <div className="cm-modal-actions">
@@ -217,32 +178,11 @@ export function SharesDialog({ preset, onClose, onChanged }: DialogProps) {
       ) : candidates.length === 0 ? (
         <Empty>Already shared with all your friends.</Empty>
       ) : (
-        <fieldset className="cm-chipset">
-          <legend className="sr-only">Friends to share with</legend>
-          {candidates.map((f) => {
-            const checked = selected.includes(f.id)
-            return (
-              <label
-                key={f.id}
-                className={`ac-chip${checked ? ' is-active' : ''}`}
-              >
-                <input
-                  type="checkbox"
-                  className="sr-only"
-                  checked={checked}
-                  onChange={() =>
-                    setSelected((prev) =>
-                      checked
-                        ? prev.filter((id) => id !== f.id)
-                        : [...prev, f.id],
-                    )
-                  }
-                />
-                {displayName(f)}
-              </label>
-            )
-          })}
-        </fieldset>
+        <FriendPicker
+          friends={candidates}
+          selected={selected}
+          onChange={setSelected}
+        />
       )}
 
       <NoticeBox notice={notice} />
@@ -263,6 +203,264 @@ export function SharesDialog({ preset, onClose, onChanged }: DialogProps) {
           </button>
         )}
       </div>
+    </Modal>
+  )
+}
+
+/** Tags à cocher (liste fixe du backend), 5 au maximum. */
+function TagPicker({
+  tags,
+  onChange,
+}: {
+  tags: string[]
+  onChange: (tags: string[]) => void
+}) {
+  const tagList = useResource(() => api.getTags(), 'tags')
+  const toggle = (slug: string) =>
+    onChange(
+      tags.includes(slug)
+        ? tags.filter((t) => t !== slug)
+        : tags.length >= api.LIMITS.tags
+          ? tags
+          : [...tags, slug],
+    )
+
+  return (
+    <fieldset className="cm-chipset">
+      <legend className="hm-field-label">
+        Tags ({tags.length}/{api.LIMITS.tags})
+      </legend>
+      {tagList.error ? (
+        <ErrorState error={tagList.error} />
+      ) : !tagList.data ? (
+        <Loading label="Loading tags…" />
+      ) : (
+        tagList.data.map((t) => {
+          const checked = tags.includes(t.slug)
+          const full = !checked && tags.length >= api.LIMITS.tags
+          return (
+            <label
+              key={t.slug}
+              className={`ac-chip${checked ? ' is-active' : ''}${full ? ' is-disabled' : ''}`}
+            >
+              <input
+                type="checkbox"
+                className="sr-only"
+                checked={checked}
+                disabled={full}
+                onChange={() => toggle(t.slug)}
+              />
+              {t.label}
+            </label>
+          )
+        })
+      )}
+    </fieldset>
+  )
+}
+
+/** Amis à cocher. */
+function FriendPicker({
+  friends,
+  selected,
+  onChange,
+}: {
+  friends: api.Author[]
+  selected: number[]
+  onChange: (ids: number[]) => void
+}) {
+  return (
+    <fieldset className="cm-chipset">
+      <legend className="sr-only">Friends to share with</legend>
+      {friends.map((f) => {
+        const checked = selected.includes(f.id)
+        return (
+          <label key={f.id} className={`ac-chip${checked ? ' is-active' : ''}`}>
+            <input
+              type="checkbox"
+              className="sr-only"
+              checked={checked}
+              onChange={() =>
+                onChange(
+                  checked
+                    ? selected.filter((id) => id !== f.id)
+                    : [...selected, f.id],
+                )
+              }
+            />
+            {displayName(f)}
+          </label>
+        )
+      })}
+    </fieldset>
+  )
+}
+
+type Visibility = 'private' | 'shared' | 'published'
+
+const VISIBILITIES: { key: Visibility; label: string; hint: string }[] = [
+  { key: 'private', label: 'Private', hint: 'Only you can see it.' },
+  {
+    key: 'shared',
+    label: 'Shared',
+    hint: 'You and the friends you pick can see it.',
+  },
+  {
+    key: 'published',
+    label: 'Published',
+    hint: 'Everyone can see it, in the gallery.',
+  },
+]
+
+/**
+ * Sauvegarder une génération de l'historique dans « My presets » (la liste
+ * du plugin), et la partager ou la publier directement.
+ */
+export function SavePresetDialog({
+  name: initialName,
+  parameters,
+  badges,
+  onClose,
+  onSaved,
+}: {
+  name: string
+  parameters: Record<string, number>
+  badges: api.Badge[]
+  onClose: () => void
+  onSaved: (preset: api.PresetDetail) => void
+}) {
+  const { token } = useCommunity()
+  const [name, setName] = useState(initialName.slice(0, api.LIMITS.name))
+  const [description, setDescription] = useState('')
+  const [tags, setTags] = useState<string[]>([])
+  const [visibility, setVisibility] = useState<Visibility>('private')
+  const [friendIds, setFriendIds] = useState<number[]>([])
+  const friends = useResource(
+    visibility === 'shared' ? () => api.getFriends(token) : null,
+    `friends-${visibility === 'shared'}`,
+  )
+  const { busy, notice, run } = useAction(errorMessage)
+
+  const needsFriends = visibility === 'shared' && friendIds.length === 0
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    run(async () => {
+      if (!name.trim()) throw new Error('The name cannot be empty.')
+      if (needsFriends) throw new Error('Pick at least one friend.')
+      let preset = await api.createPreset(token, {
+        name: name.trim(),
+        parameters,
+        badges,
+        description: description.trim() || undefined,
+        tags,
+      })
+      try {
+        if (visibility === 'published')
+          preset = await api.setPresetStatus(token, preset.id, 'published')
+        if (visibility === 'shared')
+          preset = await api.sharePreset(token, preset.id, friendIds)
+      } catch (err) {
+        // Le preset existe déjà : il reste dans « My presets », en Private
+        onSaved(preset)
+        throw new Error(
+          `Saved to My presets as Private, but it could not be ${visibility}: ${errorMessage(err)}`,
+          { cause: err },
+        )
+      }
+      onSaved(preset)
+      onClose()
+    })
+  }
+
+  return (
+    <Modal title="Save to My presets" onClose={onClose}>
+      <p className="hm-modal-sub">
+        It will also show up in the plugin. The sound can’t change once saved.
+      </p>
+      <form onSubmit={onSubmit}>
+        <Field
+          label={`Name (${name.length}/${api.LIMITS.name})`}
+          value={name}
+          maxLength={api.LIMITS.name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
+
+        <label className="hm-field-label" htmlFor="cm-save-desc">
+          Description ({description.length}/{api.LIMITS.description})
+        </label>
+        <textarea
+          id="cm-save-desc"
+          className="hm-textarea"
+          rows={3}
+          maxLength={api.LIMITS.description}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+
+        <TagPicker tags={tags} onChange={setTags} />
+
+        <fieldset className="cm-chipset">
+          <legend className="hm-field-label">Who can see it</legend>
+          {VISIBILITIES.map((v) => (
+            <label
+              key={v.key}
+              className={`ac-chip${visibility === v.key ? ' is-active' : ''}`}
+            >
+              <input
+                type="radio"
+                name="cm-visibility"
+                className="sr-only"
+                checked={visibility === v.key}
+                onChange={() => setVisibility(v.key)}
+              />
+              {v.label}
+            </label>
+          ))}
+        </fieldset>
+        <p className="hm-modal-sub cm-visibility-hint">
+          {VISIBILITIES.find((v) => v.key === visibility)?.hint}
+        </p>
+
+        {visibility === 'shared' &&
+          (friends.error ? (
+            <ErrorState error={friends.error} />
+          ) : !friends.data ? (
+            <Loading />
+          ) : friends.data.length === 0 ? (
+            <Empty>
+              You have no friends yet. <a href="#/friends">Add some</a> to share
+              presets with them.
+            </Empty>
+          ) : (
+            <FriendPicker
+              friends={friends.data}
+              selected={friendIds}
+              onChange={setFriendIds}
+            />
+          ))}
+
+        <NoticeBox notice={notice} />
+        <div className="cm-modal-actions">
+          <button type="button" className="am-chip-btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="hm-modal-submit cm-submit"
+            disabled={busy || !name.trim() || needsFriends}
+          >
+            {busy
+              ? 'Saving…'
+              : visibility === 'published'
+                ? 'Save and publish'
+                : visibility === 'shared'
+                  ? 'Save and share'
+                  : 'Save'}
+          </button>
+        </div>
+      </form>
     </Modal>
   )
 }

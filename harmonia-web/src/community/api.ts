@@ -136,6 +136,15 @@ export type PresetChanges = {
   tags?: string[]
 }
 
+/** POST /presets : nouveau preset (Private, ajouté à « My presets »). */
+export type PresetCreate = {
+  name: string
+  parameters: Record<string, number>
+  badges: Badge[]
+  description?: string
+  tags?: string[]
+}
+
 export type GalleryQuery = {
   sort?: GallerySort
   tags?: string[]
@@ -180,6 +189,9 @@ export const getSharedWithMe = (token: Token, page = 1) =>
 
 export const getPreset = (token: Token, id: number) =>
   request<PresetDetail>(`/presets/${id}`, { token })
+
+export const createPreset = (token: Token, preset: PresetCreate) =>
+  request<PresetDetail>('/presets', { method: 'POST', token, json: preset })
 
 export const updatePreset = (
   token: Token,
