@@ -16,7 +16,7 @@ import { useAction } from '../components/useAction'
 import { routes } from '../router'
 import type {
   Author,
-  Origin,
+  Badge,
   ParameterChange,
   PresetStatus,
   PresetSummary,
@@ -25,8 +25,8 @@ import { errorMessage } from './errors'
 import {
   displayName,
   formatParam,
-  ORIGIN_HINTS,
-  ORIGIN_LABELS,
+  BADGE_HINTS,
+  BADGE_LABELS,
   STATUS_HINTS,
   STATUS_LABELS,
 } from './format'
@@ -34,15 +34,21 @@ import './community.css'
 
 // ─── Badges ──────────────────────────────────────────────────
 
-export function OriginBadge({ origin }: { origin: Origin }) {
+/** Badges du plugin, cumulables (ex. AI generated + Manual). */
+export function PresetBadges({ badges }: { badges: Badge[] }) {
   return (
-    <Tip
-      kind="interface"
-      text={ORIGIN_HINTS[origin]}
-      className={`cm-badge cm-origin cm-origin--${origin}`}
-    >
-      {ORIGIN_LABELS[origin] ?? origin}
-    </Tip>
+    <span className="cm-badges">
+      {badges.map((b) => (
+        <Tip
+          key={b}
+          kind="interface"
+          text={BADGE_HINTS[b]}
+          className={`cm-badge cm-preset-badge cm-preset-badge--${b}`}
+        >
+          {BADGE_LABELS[b] ?? b}
+        </Tip>
+      ))}
+    </span>
   )
 }
 
@@ -224,7 +230,7 @@ export function PresetRow({
           {preset.name}
         </a>
         <div className="cm-row-meta">
-          <OriginBadge origin={preset.origin} />
+          <PresetBadges badges={preset.badges} />
           {showStatus && <StatusBadge status={preset.status} />}
           {showAuthor && <AuthorChip author={preset.author} />}
           <TagList tags={preset.tags} />

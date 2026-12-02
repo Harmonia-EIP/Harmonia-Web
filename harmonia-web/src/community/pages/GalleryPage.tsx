@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
 import { href, navigate, useHashLocation } from '../../router'
 import * as api from '../api'
-import { ORIGIN_LABELS } from '../format'
+import { BADGE_LABELS } from '../format'
 import Frame, { PageHead } from '../Frame'
 import { useCommunity } from '../session'
 import { Empty, ErrorState, Loading, Pagination, PresetRow } from '../ui'
@@ -13,7 +13,7 @@ const SORTS: { key: api.GallerySort; label: string }[] = [
   { key: 'rating', label: 'Top rated' },
   { key: 'popular', label: 'Popular' },
 ]
-const ORIGINS = Object.keys(ORIGIN_LABELS) as api.Origin[]
+const BADGES = Object.keys(BADGE_LABELS) as api.Badge[]
 
 /** Galerie publique (F27) : accessible sans compte. L'état vit dans l'URL. */
 export default function GalleryPage() {
@@ -23,9 +23,9 @@ export default function GalleryPage() {
   const sort = (SORTS.find((s) => s.key === query.get('sort'))?.key ??
     'recent') as api.GallerySort
   const tags = query.getAll('tags')
-  const origins = query
-    .getAll('origin')
-    .filter((o): o is api.Origin => ORIGINS.includes(o as api.Origin))
+  const badges = query
+    .getAll('badges')
+    .filter((b): b is api.Badge => BADGES.includes(b as api.Badge))
   const q = query.get('q') ?? ''
   const page = Math.max(1, Number(query.get('page')) || 1)
 
@@ -39,22 +39,22 @@ export default function GalleryPage() {
   const tagList = useResource(() => api.getTags(), 'tags')
 
   const res = useResource(
-    () => api.getGallery(token, { sort, tags, origin: origins, q, page }),
-    JSON.stringify([token, sort, tags, origins, q, page]),
+    () => api.getGallery(token, { sort, tags, badges, q, page }),
+    JSON.stringify([token, sort, tags, badges, q, page]),
   )
 
   /** Met à jour l'URL (retour à la page 1 dès qu'un filtre change). */
   const update = (changes: {
     sort?: string
     tags?: string[]
-    origin?: string[]
+    badges?: string[]
     q?: string
     page?: number
   }) => {
     const next = {
       sort,
       tags,
-      origin: origins as string[],
+      badges: badges as string[],
       q,
       page: 1,
       ...changes,
@@ -62,7 +62,7 @@ export default function GalleryPage() {
     const params = new URLSearchParams()
     if (next.sort !== 'recent') params.set('sort', next.sort)
     next.tags.forEach((t) => params.append('tags', t))
-    next.origin.forEach((o) => params.append('origin', o))
+    next.badges.forEach((b) => params.append('badges', b))
     if (next.q) params.set('q', next.q)
     if (next.page > 1) params.set('page', String(next.page))
     const qs = params.toString()
@@ -111,19 +111,19 @@ export default function GalleryPage() {
         </div>
 
         <fieldset className="cm-chipset">
-          <legend>Badge (any of)</legend>
-          {ORIGINS.map((o) => (
+          <legend>Badges (all of)</legend>
+          {BADGES.map((b) => (
             <label
-              key={o}
-              className={`ac-chip${origins.includes(o) ? ' is-active' : ''}`}
+              key={b}
+              className={`ac-chip${badges.includes(b) ? ' is-active' : ''}`}
             >
               <input
                 type="checkbox"
                 className="sr-only"
-                checked={origins.includes(o)}
-                onChange={() => update({ origin: toggle(origins, o) })}
+                checked={badges.includes(b)}
+                onChange={() => update({ badges: toggle(badges, b) })}
               />
-              {ORIGIN_LABELS[o]}
+              {BADGE_LABELS[b]}
             </label>
           ))}
         </fieldset>

@@ -11,7 +11,7 @@ import {
   Empty,
   ErrorState,
   Loading,
-  OriginBadge,
+  PresetBadges,
 } from '../ui'
 import { useResource } from '../useResource'
 
@@ -62,7 +62,7 @@ export default function Versions({ preset }: { preset: api.PresetDetail }) {
           <header className="cm-comment-head">
             <AuthorChip author={v.author} />
             <time dateTime={v.created_at}>{formatDateTime(v.created_at)}</time>
-            {v.proposal && <OriginBadge origin={v.proposal.origin} />}
+            {v.proposal && <PresetBadges badges={v.proposal.badges} />}
             <button
               type="button"
               className="am-chip-btn cm-push-right"
