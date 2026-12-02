@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as api from './accountApi'
+import { syncPalette } from './preferences'
 
 const STORAGE_KEY = 'harmonia.session'
 
@@ -55,8 +56,9 @@ export function useAuth() {
   }, [])
 
   const startSession = useCallback(async (token: string) => {
-    const profile = await api.getProfile(token)
-    const next = { token, profile }
+    const account = await api.getAccount(token)
+    syncPalette(account.palette, account.last_color_id)
+    const next = { token, profile: api.toProfile(account) }
     save(next)
     setSession(next)
   }, [])
@@ -100,9 +102,12 @@ export function useAuth() {
     if (!token) return
     let cancelled = false
     api
-      .getProfile(token)
-      .then((p) => {
-        if (!cancelled) setProfile(p)
+      .getAccount(token)
+      .then((account) => {
+        if (cancelled) return
+        // Palette partagée avec le plugin : on suit ses changements
+        syncPalette(account.palette, account.last_color_id)
+        setProfile(api.toProfile(account))
       })
       .catch((e) => {
         const dead =

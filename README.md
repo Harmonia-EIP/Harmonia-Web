@@ -68,17 +68,31 @@ Elles sont lues au **build** par Vite (préfixe `VITE_`), dans `harmonia-web/.en
 Le routage se fait par hash (`#/…`) : le build statique fonctionne sur n'importe
 quel hébergeur, sans configuration serveur.
 
-| Route       | Composant     | Contenu                                                                     |
-| ----------- | ------------- | --------------------------------------------------------------------------- |
-| `#/`        | `Landing`     | Hero, téléchargements, guide d'installation, accès au compte                |
-| `#/project` | `ProjectPage` | Présentation : pipeline, composants, stack, dépôts, lien vers les métriques |
-| `#/account` | `AccountPage` | Profil, statistiques, historique des générations, réglages du compte        |
+| Route        | Composant      | Contenu                                                                     |
+| ------------ | -------------- | --------------------------------------------------------------------------- |
+| `#/`         | `Landing`      | Hero, téléchargements, guide d'installation, accès au compte                |
+| `#/project`  | `ProjectPage`  | Présentation : pipeline, composants, stack, dépôts, lien vers les métriques |
+| `#/account`  | `AccountPage`  | Profil, statistiques, historique des générations                            |
+| `#/settings` | `SettingsPage` | Profil, e-mail, mot de passe, couleur de l'interface, info-bulles (`?tab=`) |
 
 La partie communautaire (`src/community/`) est chargée à la demande dans un
 bundle séparé. Elle utilise les routes `/presets`, `/library`, `/comments`,
 `/friends` et `/notifications` du backend (voir le Swagger `/docs`). Les messages
 d'erreur sont choisis d'après `error_code` (`community/errors.ts`), jamais
 d'après le texte renvoyé.
+
+**Réglages d'interface** (`components/preferences.ts`) :
+
+- **Couleur** : bleu du site, ou une des 3 couleurs de la palette du compte.
+  C'est la même palette que dans le plugin (`palette` et `last_color_id` de
+  `GET /profile/me`, modifiés par `PUT /profile/{id}/palette`). La couleur est
+  appliquée via les variables CSS `--hm-accent-rgb` / `--hm-accent-2-rgb`
+  (`index.css`) : dans le CSS, utiliser `rgb(var(--hm-accent-rgb) / 0.4)` plutôt
+  qu'un bleu en dur. Une couleur trop sombre est éclaircie pour rester lisible.
+- **Info-bulles** : tout, paramètres audio seulement, ou aucune (comme dans le
+  plugin). Gardé dans le navigateur. Une info-bulle passe par `Tip` /
+  `useTip` avec son type (`audio` ou `interface`) ; les textes d'aide des
+  paramètres sont dans `paramInfo.ts`.
 
 Les modales **Feedback**, **Connexion / inscription** et **Guide d'installation**
 s'ouvrent par-dessus n'importe quelle page.
@@ -102,7 +116,12 @@ Harmonia-Web/
         └── components/
             ├── Landing.tsx            Page d'accueil
             ├── ProjectPage.tsx        Page de présentation du projet
-            ├── AccountPage.tsx        Page compte (stats, historique, réglages)
+            ├── AccountPage.tsx        Page compte (stats, historique)
+            ├── SettingsPage.tsx       Page réglages (compte, couleur, info-bulles)
+            ├── PageFrame.tsx          Cadre commun des pages compte et réglages
+            ├── preferences.ts         Réglages d'interface (couleur, info-bulles) en localStorage
+            ├── Tip.tsx, useTip.tsx    Info-bulle filtrée selon le niveau choisi
+            ├── paramInfo.ts           Texte d'aide de chaque paramètre de son
             ├── AccountForms.tsx       Formulaires profil / e-mail / mot de passe
             ├── AuthModal.tsx          Modale de connexion / inscription
             ├── FeedbackModal.tsx      Modale de feedback (Web3Forms)
@@ -164,6 +183,7 @@ Les tests utilisent **Vitest**, **jsdom** et **Testing Library**. Ils sont plac�
 | `accountUtils.test.ts` | Dates (UTC, relatif), statistiques, parsing et formatage des paramètres                  |
 | `accountApi.test.ts`   | Client HTTP : token, formats d'erreur FastAPI, réseau, multipart                         |
 | `hooks.test.ts`        | `useAction` (verrou anti double clic) et `useAuth` (session, expiration)                 |
+| `settings.test.tsx`    | Page réglages, couleur (palette du compte), niveaux d'info-bulles, aide des paramètres   |
 | `ui.test.tsx`          | Formulaires feedback et connexion, boutons de téléchargement, copie de l'e-mail, routing |
 
 Les appels réseau sont mockés (`vi.stubGlobal('fetch', …)`) : aucun test ne

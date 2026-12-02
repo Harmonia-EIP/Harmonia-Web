@@ -61,7 +61,7 @@
 .harmonia-logo {
   width: clamp(75px, 10vw, 120px);
   height: auto;
-  filter: drop-shadow(0 0 60px rgba(78, 161, 255, 0.25));
+  filter: drop-shadow(0 0 60px rgb(var(--hm-accent-rgb) / 0.25));
   opacity: 0;
   transform: translateY(-8px);
   animation:
@@ -255,8 +255,8 @@
   gap: 8px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(78, 161, 255, 0.4);
-  background: rgba(78, 161, 255, 0.06);
+  border: 1px solid rgb(var(--hm-accent-rgb) / 0.4);
+  background: rgb(var(--hm-accent-rgb) / 0.06);
   color: var(--hm-ink);
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 500;
@@ -274,9 +274,9 @@
 }
 
 .harmonia-nav-discover:hover {
-  border-color: rgba(78, 161, 255, 0.75);
-  background: rgba(78, 161, 255, 0.14);
-  box-shadow: 0 0 20px rgba(78, 161, 255, 0.18);
+  border-color: rgb(var(--hm-accent-rgb) / 0.75);
+  background: rgb(var(--hm-accent-rgb) / 0.14);
+  box-shadow: 0 0 20px rgb(var(--hm-accent-rgb) / 0.18);
 }
 
 @media (min-width: 901px) {
@@ -311,11 +311,11 @@
   gap: 12px;
   padding: 16px 30px;
   border-radius: 999px;
-  border: 1px solid rgba(78, 161, 255, 0.55);
+  border: 1px solid rgb(var(--hm-accent-rgb) / 0.55);
   background: linear-gradient(
     180deg,
-    rgba(78, 161, 255, 0.18) 0%,
-    rgba(43, 125, 255, 0.08) 100%
+    rgb(var(--hm-accent-rgb) / 0.18) 0%,
+    rgb(var(--hm-accent-2-rgb) / 0.08) 100%
   );
   color: #eaf3ff;
   font-family: 'Space Grotesk', sans-serif;
@@ -332,8 +332,8 @@
     box-shadow 0.45s ease,
     background 0.35s ease;
   box-shadow:
-    0 0 0 0 rgba(78, 161, 255, 0),
-    0 18px 40px -18px rgba(43, 125, 255, 0.55),
+    0 0 0 0 rgb(var(--hm-accent-rgb) / 0),
+    0 18px 40px -18px rgb(var(--hm-accent-2-rgb) / 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
@@ -345,9 +345,9 @@
   padding: 1px;
   background: linear-gradient(
     120deg,
-    rgba(78, 161, 255, 0) 0%,
-    rgba(78, 161, 255, 0.9) 50%,
-    rgba(78, 161, 255, 0) 100%
+    rgb(var(--hm-accent-rgb) / 0) 0%,
+    rgb(var(--hm-accent-rgb) / 0.9) 50%,
+    rgb(var(--hm-accent-rgb) / 0) 100%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -373,12 +373,12 @@
   border-color: rgba(140, 190, 255, 0.85);
   background: linear-gradient(
     180deg,
-    rgba(78, 161, 255, 0.32) 0%,
-    rgba(43, 125, 255, 0.16) 100%
+    rgb(var(--hm-accent-rgb) / 0.32) 0%,
+    rgb(var(--hm-accent-2-rgb) / 0.16) 100%
   );
   box-shadow:
-    0 0 48px rgba(78, 161, 255, 0.45),
-    0 24px 60px -20px rgba(43, 125, 255, 0.7),
+    0 0 48px rgb(var(--hm-accent-rgb) / 0.45),
+    0 24px 60px -20px rgb(var(--hm-accent-2-rgb) / 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
@@ -391,7 +391,7 @@
   inset: 0;
   background: radial-gradient(
     60% 100% at 50% 50%,
-    rgba(78, 161, 255, 0.55) 0%,
+    rgb(var(--hm-accent-rgb) / 0.55) 0%,
     transparent 70%
   );
   opacity: 0.35;
@@ -432,9 +432,9 @@
 
 .harmonia-btn-ghost:hover {
   transform: translateY(-2px);
-  border-color: rgba(78, 161, 255, 0.6);
-  background: rgba(78, 161, 255, 0.08);
-  box-shadow: 0 0 28px rgba(78, 161, 255, 0.16);
+  border-color: rgb(var(--hm-accent-rgb) / 0.6);
+  background: rgb(var(--hm-accent-rgb) / 0.08);
+  box-shadow: 0 0 28px rgb(var(--hm-accent-rgb) / 0.16);
 }
 
 /* ─── WARNING BANNER (contient aussi la version) ──────── */
@@ -477,9 +477,9 @@
   width: 100%;
   border-radius: 14px;
   box-shadow:
-    0 0 80px rgba(78, 161, 255, 0.12),
+    0 0 80px rgb(var(--hm-accent-rgb) / 0.12),
     0 40px 80px -20px rgba(0, 0, 0, 0.7);
-  border: 1px solid rgba(78, 161, 255, 0.15);
+  border: 1px solid rgb(var(--hm-accent-rgb) / 0.15);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -611,8 +611,8 @@
   min-width: 50px;
   padding: 0 15px;
   border-radius: 999px;
-  border: 1px solid rgba(78, 161, 255, 0.4);
-  background: rgba(78, 161, 255, 0.06);
+  border: 1px solid rgb(var(--hm-accent-rgb) / 0.4);
+  background: rgb(var(--hm-accent-rgb) / 0.06);
   color: var(--hm-ink);
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 500;
@@ -631,9 +631,9 @@
 
 .harmonia-guide-btn:hover,
 .harmonia-guide-btn:focus-visible {
-  border-color: rgba(78, 161, 255, 0.75);
-  background: rgba(78, 161, 255, 0.14);
-  box-shadow: 0 0 20px rgba(78, 161, 255, 0.18);
+  border-color: rgb(var(--hm-accent-rgb) / 0.75);
+  background: rgb(var(--hm-accent-rgb) / 0.14);
+  box-shadow: 0 0 20px rgb(var(--hm-accent-rgb) / 0.18);
   outline: none;
 }
 

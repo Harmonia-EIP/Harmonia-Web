@@ -54,6 +54,7 @@ export const routes = {
   home: '#/',
   project: '#/project',
   account: '#/account',
+  settings: '#/settings',
   myPresets: '#/presets',
   gallery: '#/gallery',
   shared: '#/shared',

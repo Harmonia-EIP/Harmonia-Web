@@ -10,6 +10,8 @@ import {
   X,
 } from 'lucide-react'
 import { Avatar } from '../components/accountUi'
+import Tip from '../components/Tip'
+import { paramTip } from '../components/paramInfo'
 import { useAction } from '../components/useAction'
 import { routes } from '../router'
 import type {
@@ -23,6 +25,7 @@ import { errorMessage } from './errors'
 import {
   displayName,
   formatParam,
+  ORIGIN_HINTS,
   ORIGIN_LABELS,
   STATUS_HINTS,
   STATUS_LABELS,
@@ -33,20 +36,25 @@ import './community.css'
 
 export function OriginBadge({ origin }: { origin: Origin }) {
   return (
-    <span className={`cm-badge cm-origin cm-origin--${origin}`}>
+    <Tip
+      kind="interface"
+      text={ORIGIN_HINTS[origin]}
+      className={`cm-badge cm-origin cm-origin--${origin}`}
+    >
       {ORIGIN_LABELS[origin] ?? origin}
-    </span>
+    </Tip>
   )
 }
 
 export function StatusBadge({ status }: { status: PresetStatus }) {
   return (
-    <span
+    <Tip
+      kind="interface"
+      text={STATUS_HINTS[status]}
       className={`cm-badge cm-status cm-status--${status}`}
-      title={STATUS_HINTS[status]}
     >
       {STATUS_LABELS[status] ?? status}
-    </span>
+    </Tip>
   )
 }
 
@@ -224,14 +232,15 @@ export function PresetRow({
       </div>
       <div className="cm-row-stats">
         <RatingSummary avg={preset.rating_avg} count={preset.rating_count} />
-        <span
+        <Tip
+          kind="interface"
+          text="Number of times this preset was added to a list"
           className="cm-saves"
-          title="Times added to a list"
-          aria-label={`Added to ${preset.saves_count} lists`}
         >
           <Download size={13} strokeWidth={2} aria-hidden="true" />
           <span aria-hidden="true">{preset.saves_count}</span>
-        </span>
+          <span className="sr-only">Added to {preset.saves_count} lists</span>
+        </Tip>
       </div>
       {actions && <div className="cm-row-actions">{actions}</div>}
     </article>
@@ -250,7 +259,11 @@ export function ParamsTable({
     <dl className="ac-params">
       {rows.map(([key, value]) => (
         <div className="ac-param" key={key}>
-          <dt>{key.replace(/[_-]+/g, ' ')}</dt>
+          <dt>
+            <Tip kind="audio" text={paramTip(key)}>
+              {key.replace(/[_-]+/g, ' ')}
+            </Tip>
+          </dt>
           <dd>{formatParam(value)}</dd>
           {value >= 0 && value <= 1 && (
             <span className="ac-param-bar" aria-hidden="true">
@@ -278,7 +291,11 @@ export function ChangesTable({ changes }: { changes: ParameterChange[] }) {
       <tbody>
         {changes.map((c) => (
           <tr key={c.name}>
-            <th scope="row">{c.name.replace(/[_-]+/g, ' ')}</th>
+            <th scope="row">
+              <Tip kind="audio" text={paramTip(c.name)}>
+                {c.name.replace(/[_-]+/g, ' ')}
+              </Tip>
+            </th>
             <td>{c.old === null ? <em>added</em> : formatParam(c.old)}</td>
             <td>{c.new === null ? <em>removed</em> : formatParam(c.new)}</td>
           </tr>

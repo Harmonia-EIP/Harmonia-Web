@@ -11,7 +11,7 @@ import {
 import { navigate, routes, useHashLocation } from '../../router'
 import * as api from '../api'
 import { errorMessage } from '../errors'
-import { STATUS_HINTS, STATUS_LABELS, displayName, formatDate } from '../format'
+import { STATUS_LABELS, displayName, formatDate } from '../format'
 import Frame from '../Frame'
 import { useCommunity } from '../session'
 import {
@@ -200,7 +200,7 @@ export default function PresetPage({ id }: { id: number }) {
                 }
               >
                 {STATUSES.map((s) => (
-                  <option key={s} value={s} title={STATUS_HINTS[s]}>
+                  <option key={s} value={s}>
                     {STATUS_LABELS[s]}
                   </option>
                 ))}

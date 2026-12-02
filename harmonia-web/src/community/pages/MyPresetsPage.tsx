@@ -3,7 +3,7 @@ import { Trash2 } from 'lucide-react'
 import { href, navigate, routes, useHashLocation } from '../../router'
 import * as api from '../api'
 import { errorMessage } from '../errors'
-import { STATUS_HINTS, STATUS_LABELS } from '../format'
+import { STATUS_LABELS } from '../format'
 import Frame, { PageHead, SignInGate } from '../Frame'
 import { useCommunity } from '../session'
 import {
@@ -100,7 +100,7 @@ export default function MyPresetsPage() {
                         }
                       >
                         {STATUSES.map((s) => (
-                          <option key={s} value={s} title={STATUS_HINTS[s]}>
+                          <option key={s} value={s}>
                             {STATUS_LABELS[s]}
                           </option>
                         ))}

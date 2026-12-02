@@ -1,28 +1,20 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
-import {
-  ArrowLeft,
   Check,
   ChevronDown,
   Copy,
   Cpu,
-  KeyRound,
   LogOut,
-  Mail,
   Search,
+  Settings,
   Trash2,
-  UserRound,
-  type LucideIcon,
 } from 'lucide-react'
-import WavesCanvas from './WavesCanvas'
+import PageFrame from './PageFrame'
+import Tip from './Tip'
 import { Avatar, NoticeBox } from './accountUi'
-import { EmailForm, PasswordForm, ProfileForm } from './AccountForms'
 import { useAction } from './useAction'
+import { syncPalette } from './preferences'
+import { paramTip } from './paramInfo'
 import * as api from './accountApi'
 import {
   computeStats,
@@ -36,8 +28,6 @@ import {
   toDate,
 } from './accountUtils'
 import type { useAuth } from './useAuth'
-import './ProjectPage.css' // réutilise le cadre de page (hm-project-*, hm-section-*)
-import './AccountPage.css'
 
 type Auth = ReturnType<typeof useAuth>
 
@@ -47,86 +37,6 @@ type Props = {
   onRequestSignIn: () => void
 }
 
-// ─── Réglages : onglets ─────────────────────────────────────
-
-type SettingsTab = 'profile' | 'email' | 'password'
-
-const SETTINGS_TABS: {
-  key: SettingsTab
-  label: string
-  hint: string
-  title: string
-  desc: string
-  icon: LucideIcon
-}[] = [
-  {
-    key: 'profile',
-    label: 'Profile',
-    hint: 'Photo, name, username',
-    title: 'Your profile',
-    desc: 'How you appear on Harmonia. Changes are saved when you press Update.',
-    icon: UserRound,
-  },
-  {
-    key: 'email',
-    label: 'Email',
-    hint: 'Where we reach you',
-    title: 'Email address',
-    desc: 'Use it to sign in. We ask for your password to confirm the change.',
-    icon: Mail,
-  },
-  {
-    key: 'password',
-    label: 'Password',
-    hint: 'Keep your account safe',
-    title: 'Password',
-    desc: 'Pick something long and unique. You stay signed in on this device.',
-    icon: KeyRound,
-  },
-]
-
-// ─── Cadre de page ──────────────────────────────────────────
-
-function PageFrame({
-  onNavigateHome,
-  children,
-}: {
-  onNavigateHome: () => void
-  children: ReactNode
-}) {
-  return (
-    <div className="harmonia-root hm-project ac-page">
-      <WavesCanvas />
-      <div className="harmonia-grain" aria-hidden="true" />
-      <div className="harmonia-vignette" aria-hidden="true" />
-
-      <div className="hm-project-shell">
-        <nav className="harmonia-nav hm-project-nav">
-          <button
-            type="button"
-            className="hm-back-btn"
-            onClick={onNavigateHome}
-          >
-            <ArrowLeft size={15} strokeWidth={2} />
-            Back to home
-          </button>
-          <div className="harmonia-brand">
-            <span className="harmonia-brand-dot" aria-hidden="true" />
-            <span>Harmonia / Audio</span>
-          </div>
-        </nav>
-
-        {children}
-
-        <footer className="hm-project-footer">
-          <span>Harmonia — Epitech Innovation Project</span>
-          <span className="harmonia-version-badge">V0.1 BETA</span>
-        </footer>
-      </div>
-    </div>
-  )
-}
-
 // ─── Page ───────────────────────────────────────────────────
 
 export default function AccountPage({
@@ -134,7 +44,7 @@ export default function AccountPage({
   onNavigateHome,
   onRequestSignIn,
 }: Props) {
-  const { session, setProfile, signOut, setToken } = auth
+  const { session, setProfile, signOut } = auth
   const token = session?.token
 
   const [account, setAccount] = useState<api.Account | null>(null)
@@ -145,7 +55,6 @@ export default function AccountPage({
   const [sort, setSort] = useState<'recent' | 'used' | 'name'>('recent')
   const [shown, setShown] = useState(8)
   const [confirmClear, setConfirmClear] = useState(false)
-  const [settingsTab, setSettingsTab] = useState<SettingsTab>('profile')
   const clear = useAction()
 
   // Chargement initial du compte complet (profil + historique)
@@ -158,6 +67,7 @@ export default function AccountPage({
         if (cancelled) return
         setAccount(acc)
         setLoadError(null)
+        syncPalette(acc.palette, acc.last_color_id)
         setProfile(api.toProfile(acc))
       })
       .catch((e) => {
@@ -210,12 +120,11 @@ export default function AccountPage({
   // ── Non connecté ──
   if (!session) {
     return (
-      <PageFrame onNavigateHome={onNavigateHome}>
+      <PageFrame onBack={onNavigateHome}>
         <section className="ac-gate">
           <h1 className="hm-project-title">Your account</h1>
           <p className="hm-project-lead">
-            Sign in to see your generations, your stats and your profile
-            settings.
+            Sign in to see your generations and your stats.
           </p>
           <button
             type="button"
@@ -234,7 +143,7 @@ export default function AccountPage({
   const maxDay = Math.max(1, ...(stats?.days.map((d) => d.count) ?? [1]))
 
   return (
-    <PageFrame onNavigateHome={onNavigateHome}>
+    <PageFrame onBack={onNavigateHome}>
       {/* ── PROFIL ─────────────────────────────── */}
       <header className="ac-hero">
         <div className="ac-hero-glow" aria-hidden="true" />
@@ -254,17 +163,23 @@ export default function AccountPage({
           )}
         </div>
 
-        <button
-          type="button"
-          className="ac-signout"
-          onClick={() => {
-            signOut()
-            onNavigateHome()
-          }}
-        >
-          <LogOut size={14} strokeWidth={2} />
-          Sign out
-        </button>
+        <div className="ac-hero-actions">
+          <a className="ac-signout ac-settings-link" href="#/settings">
+            <Settings size={14} strokeWidth={2} />
+            Settings
+          </a>
+          <button
+            type="button"
+            className="ac-signout"
+            onClick={() => {
+              signOut()
+              onNavigateHome()
+            }}
+          >
+            <LogOut size={14} strokeWidth={2} />
+            Sign out
+          </button>
+        </div>
       </header>
 
       <nav className="ac-community-links" aria-label="Community">
@@ -319,18 +234,19 @@ export default function AccountPage({
           </div>
           <div className="ac-bars">
             {(stats?.days ?? []).map((d) => (
-              <div
+              <Tip
+                kind="interface"
                 className="ac-bar-col"
                 key={d.key}
-                title={`${shortFmt.format(d.date)} · ${d.count} generation${d.count === 1 ? '' : 's'}`}
+                text={`${shortFmt.format(d.date)} · ${d.count} generation${d.count === 1 ? '' : 's'}`}
               >
-                <div
+                <span
                   className={`ac-bar${d.count === 0 ? ' is-empty' : ''}`}
                   style={{
                     height: `${d.count === 0 ? 4 : (d.count / maxDay) * 100}%`,
                   }}
                 />
-              </div>
+              </Tip>
             ))}
           </div>
           <div className="ac-bars-axis">
@@ -489,98 +405,6 @@ export default function AccountPage({
           </>
         )}
       </section>
-
-      {/* ── RÉGLAGES ───────────────────────────── */}
-      <section className="hm-section">
-        <div className="hm-section-head">
-          <span className="hm-section-index">02</span>
-          <h2 className="hm-section-title">Account settings</h2>
-        </div>
-
-        <div className="ac-settings">
-          <div
-            className="ac-snav"
-            role="tablist"
-            aria-label="Account settings"
-            aria-orientation="vertical"
-            onKeyDown={(e) => {
-              if (
-                !['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(
-                  e.key,
-                )
-              )
-                return
-              e.preventDefault()
-              const i = SETTINGS_TABS.findIndex((t) => t.key === settingsTab)
-              const step =
-                e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1
-              const next =
-                SETTINGS_TABS[
-                  (i + step + SETTINGS_TABS.length) % SETTINGS_TABS.length
-                ]
-              setSettingsTab(next.key)
-              document.getElementById(`ac-tab-${next.key}`)?.focus()
-            }}
-          >
-            {SETTINGS_TABS.map(({ key, label, hint, icon: Icon }) => (
-              <button
-                key={key}
-                id={`ac-tab-${key}`}
-                type="button"
-                role="tab"
-                aria-selected={settingsTab === key}
-                aria-controls={`ac-panel-${key}`}
-                tabIndex={settingsTab === key ? 0 : -1}
-                className="ac-snav-item"
-                onClick={() => setSettingsTab(key)}
-              >
-                <span className="ac-snav-icon">
-                  <Icon size={17} strokeWidth={1.9} />
-                </span>
-                <span className="ac-snav-text">
-                  <span className="ac-snav-label">{label}</span>
-                  <span className="ac-snav-hint">{hint}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="ac-panels">
-            {SETTINGS_TABS.map(({ key, title, desc, icon: Icon }) => (
-              <div
-                key={key}
-                id={`ac-panel-${key}`}
-                role="tabpanel"
-                aria-labelledby={`ac-tab-${key}`}
-                className="ac-panel"
-                hidden={settingsTab !== key}
-              >
-                <header className="ac-panel-head">
-                  <span className="ac-panel-icon">
-                    <Icon size={20} strokeWidth={1.8} />
-                  </span>
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{desc}</p>
-                  </div>
-                </header>
-
-                <div className="ac-panel-body">
-                  {key === 'profile' && (
-                    <ProfileForm session={session} onChanged={refresh} />
-                  )}
-                  {key === 'email' && (
-                    <EmailForm session={session} onChanged={refresh} />
-                  )}
-                  {key === 'password' && (
-                    <PasswordForm session={session} onTokenChange={setToken} />
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
     </PageFrame>
   )
 }
@@ -625,10 +449,14 @@ function HistoryCard({
         </span>
         <span className="ac-entry-type">{entry.type}</span>
         {model && (
-          <span className="ac-entry-model" title={`Model: ${model}`}>
+          <Tip
+            kind="interface"
+            className="ac-entry-model"
+            text={`AI model used for this generation: ${model}`}
+          >
             <Cpu size={12} strokeWidth={2} aria-hidden="true" />
             <span>{model}</span>
-          </span>
+          </Tip>
         )}
         <span className="ac-entry-count">{rows.length} params</span>
         <ChevronDown size={16} strokeWidth={2} className="ac-entry-chevron" />
@@ -663,7 +491,11 @@ function HistoryCard({
             <dl className="ac-params">
               {rows.map(([key, value]) => (
                 <div className="ac-param" key={key}>
-                  <dt>{prettyKey(key)}</dt>
+                  <dt>
+                    <Tip kind="audio" text={paramTip(key)}>
+                      {prettyKey(key)}
+                    </Tip>
+                  </dt>
                   <dd>{formatValue(value)}</dd>
                   {typeof value === 'number' && value >= 0 && value <= 1 && (
                     <span className="ac-param-bar" aria-hidden="true">

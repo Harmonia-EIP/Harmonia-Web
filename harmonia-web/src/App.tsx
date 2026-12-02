@@ -3,6 +3,7 @@ import {
   lazy,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,10 +13,12 @@ import './components/accountShared.css' // .am-nav-avatar (bouton compte de la l
 import Landing from './components/Landing'
 import ProjectPage from './components/ProjectPage'
 import AccountPage from './components/AccountPage'
+import SettingsPage from './components/SettingsPage'
 import AuthModal from './components/AuthModal'
 import FeedbackModal from './components/FeedbackModal'
 import { setSessionErrorHandler } from './components/accountApi'
 import { useAuth } from './components/useAuth'
+import { applyInterface, showsTip, usePrefs } from './components/preferences'
 import {
   CommunityContext,
   type CommunitySession,
@@ -49,6 +52,13 @@ export default function App() {
   // Session partagée par toutes les pages (landing, projet, compte, communauté)
   const auth = useAuth()
   const { signOut } = auth
+
+  // Couleur et info-bulles choisies dans les réglages (avant affichage)
+  const prefs = usePrefs()
+  const signedIn = Boolean(auth.session)
+  useLayoutEffect(() => {
+    applyInterface(prefs, signedIn)
+  }, [prefs, signedIn])
 
   // Nouvelle page : on remonte en haut (pas quand seul le ?query change)
   useEffect(() => {
@@ -100,9 +110,9 @@ export default function App() {
   const openAuth = useCallback(() => setAuthOpen(true), [])
   const onAuthSuccess = useCallback(() => {
     setAuthOpen(false)
-    // Sur une page communautaire, on reste où on est (elle se recharge connectée)
-    if (!isCommunity) goAccount()
-  }, [goAccount, isCommunity])
+    // Sur une page communautaire ou les réglages, on reste où on est
+    if (!isCommunity && root !== 'settings') goAccount()
+  }, [goAccount, isCommunity, root])
 
   // Connecté : page compte. Déconnecté : modale de connexion.
   const onAccountClick = () => {
@@ -147,6 +157,12 @@ export default function App() {
           onNavigateHome={goHome}
           onOpenFeedback={() => setFeedbackOpen(true)}
         />
+      ) : root === 'settings' ? (
+        <SettingsPage
+          auth={auth}
+          onNavigateAccount={goAccount}
+          onRequestSignIn={openAuth}
+        />
       ) : root === 'account' ? (
         <AccountPage
           auth={auth}
@@ -186,9 +202,11 @@ export default function App() {
             {copied ? 'Copied!' : CONTACT_EMAIL}
           </span>
 
-          <span className="harmonia-contact-tooltip" aria-hidden="true">
-            {copied ? 'Copied!' : 'Click to copy'}
-          </span>
+          {showsTip(prefs.tooltips, 'interface') && (
+            <span className="harmonia-contact-tooltip" aria-hidden="true">
+              {copied ? 'Copied!' : 'Click to copy'}
+            </span>
+          )}
         </button>
         <span className="sr-only" role="status">
           {copied ? 'Email copied to clipboard' : ''}

@@ -56,7 +56,22 @@ export default function WavesCanvas() {
 
     let t = 0
 
+    // Couleur d'accent choisie dans les réglages (variables CSS de index.css),
+    // relue de temps en temps plutôt qu'à chaque image.
+    const readRgb = (name: string, fallback: string) =>
+      (
+        getComputedStyle(document.documentElement)
+          .getPropertyValue(name)
+          .trim() || fallback
+      ).replace(/\s+/g, ',')
+    let accent = '78,161,255'
+    let glow = '43,125,255'
+
     const draw = () => {
+      if (t % 30 === 0) {
+        accent = readRgb('--hm-accent-rgb', '78 161 255')
+        glow = readRgb('--hm-accent-2-rgb', '43 125 255')
+      }
       t += 1
 
       ctx.clearRect(0, 0, width, height)
@@ -70,8 +85,8 @@ export default function WavesCanvas() {
         Math.max(width, height) * 0.7,
       )
 
-      grad.addColorStop(0, 'rgba(43,125,255,0.10)')
-      grad.addColorStop(0.5, 'rgba(43,125,255,0.02)')
+      grad.addColorStop(0, `rgba(${glow},0.10)`)
+      grad.addColorStop(0.5, `rgba(${glow},0.02)`)
       grad.addColorStop(1, 'rgba(0,0,0,0)')
 
       ctx.fillStyle = grad
@@ -95,12 +110,12 @@ export default function WavesCanvas() {
         const isAccent = idx % 4 === 0
 
         ctx.strokeStyle = isAccent
-          ? `rgba(120, 180, 255, ${ln.alpha + 0.06})`
+          ? `rgba(${accent}, ${ln.alpha + 0.06})`
           : `rgba(180, 200, 230, ${ln.alpha * 0.55})`
 
         ctx.lineWidth = ln.thickness
 
-        ctx.shadowColor = isAccent ? 'rgba(78,161,255,0.55)' : 'transparent'
+        ctx.shadowColor = isAccent ? `rgba(${accent},0.55)` : 'transparent'
 
         ctx.shadowBlur = isAccent ? 10 : 0
 

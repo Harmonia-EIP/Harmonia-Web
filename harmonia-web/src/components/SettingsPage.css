@@ -1,0 +1,239 @@
+/* Page Réglages : reprend le cadre et les panneaux de la page compte (ac-*). */
+
+.st-head {
+  margin-bottom: 36px;
+}
+
+/* La colonne de gauche (onglets + lien notifications) reste visible */
+.st-nav {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.st-nav .ac-snav {
+  position: static;
+}
+
+.st-nav-link {
+  padding: 12px 22px;
+  border: 1px solid var(--hm-line);
+  border-radius: 18px;
+  color: var(--hm-ink-dim);
+  text-decoration: none;
+}
+
+.st-nav-link > svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.st-panel-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.st-fieldset {
+  margin-top: 22px;
+  padding: 0;
+  border: 0;
+}
+
+.st-legend {
+  margin-bottom: 12px;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hm-ink-dim);
+}
+
+/* ── Couleur ─────────────────────────────────────────────── */
+.st-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.st-swatch {
+  /* Garde le bouton radio masqué (.sr-only) dans la carte : sinon, au focus,
+     le navigateur fait défiler le panneau (overflow: hidden) pour le montrer. */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(5, 7, 13, 0.45);
+  color: var(--hm-ink);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.st-swatch:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.st-swatch.is-active {
+  border-color: rgb(var(--hm-accent-rgb) / 0.7);
+  background: rgb(var(--hm-accent-rgb) / 0.1);
+}
+
+.st-swatch:has(:focus-visible),
+.st-option:has(:focus-visible) {
+  outline: 2px solid var(--hm-blue);
+  outline-offset: 2px;
+}
+
+.st-swatch-dot {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px rgba(5, 7, 13, 0.9),
+    0 0 0 4px rgba(255, 255, 255, 0.18);
+}
+
+.st-swatch.is-active .st-swatch-dot {
+  box-shadow:
+    0 0 0 3px rgba(5, 7, 13, 0.9),
+    0 0 0 5px var(--hm-blue);
+}
+
+.st-swatch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.st-swatch-hint {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10.5px;
+  color: var(--hm-ink-dim);
+}
+
+.st-edit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+}
+
+.st-edit-label {
+  font-size: 14px;
+  color: var(--hm-ink);
+}
+
+.st-colour-input {
+  width: 44px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.st-edit-hex {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 12px;
+  color: var(--hm-ink-dim);
+}
+
+/* ── Info-bulles ─────────────────────────────────────────── */
+.st-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.st-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(5, 7, 13, 0.45);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.st-option:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.st-option.is-active {
+  border-color: rgb(var(--hm-accent-rgb) / 0.7);
+  background: rgb(var(--hm-accent-rgb) / 0.1);
+}
+
+.st-option input {
+  margin-top: 3px;
+  accent-color: var(--hm-blue);
+}
+
+.st-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.st-option-label {
+  font-size: 14.5px;
+  color: var(--hm-ink);
+}
+
+.st-option-hint {
+  font-size: 12.5px;
+  color: var(--hm-ink-dim);
+}
+
+.st-try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.st-try-title {
+  width: 100%;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hm-ink-dim);
+}
+
+.st-try-chip > span {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--hm-accent-rgb) / 0.35);
+  background: rgb(var(--hm-accent-rgb) / 0.08);
+  color: var(--hm-ink);
+  font-size: 12.5px;
+  cursor: help;
+}
+
+@media (max-width: 900px) {
+  .st-nav {
+    position: static;
+  }
+}

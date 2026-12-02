@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import * as api from './accountApi'
+import { getPrefs } from './preferences'
 import { useAction } from './useAction'
 import { useAuth } from './useAuth'
 
@@ -60,7 +61,17 @@ describe('useAuth', () => {
 
   it('signs in, fetches the profile and persists the session', async () => {
     vi.spyOn(api, 'signIn').mockResolvedValue({ token: 'tok' })
-    vi.spyOn(api, 'getProfile').mockResolvedValue(profile)
+    vi.spyOn(api, 'getAccount').mockResolvedValue({
+      ...profile,
+      created_at: '2026-01-01T00:00:00Z',
+      palette: [
+        { id: 1, color: '#FF0000' },
+        { id: 2, color: '#00FF00' },
+        { id: 3, color: '#0000FF' },
+      ],
+      last_color_id: 2,
+      history: [],
+    })
 
     const { result } = renderHook(() => useAuth())
     await act(() => result.current.signIn('ada', 'pw'))
@@ -70,6 +81,8 @@ describe('useAuth', () => {
       token: 'tok',
       profile,
     })
+    // Palette du compte (partagée avec le plugin) recopiée dans les réglages
+    expect(getPrefs().palette).toEqual(['#FF0000', '#00FF00', '#0000FF'])
   })
 
   it('signs out when the stored token is rejected', async () => {
@@ -77,7 +90,7 @@ describe('useAuth', () => {
       'harmonia.session',
       JSON.stringify({ token: 'old', profile }),
     )
-    vi.spyOn(api, 'getProfile').mockRejectedValue(
+    vi.spyOn(api, 'getAccount').mockRejectedValue(
       new api.ApiError(401, 'Expired'),
     )
 
@@ -93,12 +106,12 @@ describe('useAuth', () => {
       'harmonia.session',
       JSON.stringify({ token: 'tok', profile }),
     )
-    const getProfile = vi
-      .spyOn(api, 'getProfile')
+    const getAccount = vi
+      .spyOn(api, 'getAccount')
       .mockRejectedValue(new api.ApiError(0, 'offline'))
 
     const { result } = renderHook(() => useAuth())
-    await waitFor(() => expect(getProfile).toHaveBeenCalled())
+    await waitFor(() => expect(getAccount).toHaveBeenCalled())
     expect(result.current.session).not.toBeNull()
   })
 

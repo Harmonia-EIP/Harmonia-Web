@@ -334,6 +334,20 @@ export async function getRole(token: string, userId: number): Promise<Role> {
   return data?.role === 'ADMIN' || data?.role === 'STAFF' ? data.role : 'USER'
 }
 
+/**
+ * Palette de couleurs du compte, partagée avec le plugin
+ * (PUT /profile/{id}/palette : au moins un des deux champs).
+ */
+export const updatePalette = (
+  token: string,
+  userId: number,
+  body: { colors?: PaletteColor[]; last_color_id?: number },
+) =>
+  request<{ palette: PaletteColor[]; last_color_id: number }>(
+    `/profile/${userId}/palette`,
+    { method: 'PUT', token, json: body },
+  )
+
 export function uploadAvatar(token: string, file: File) {
   const form = new FormData()
   form.append('file', file)
