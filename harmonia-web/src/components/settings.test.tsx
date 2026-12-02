@@ -235,6 +235,35 @@ describe('Settings page', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
   })
 
+  it('edits a colour from its hex code or a suggested colour', async () => {
+    const user = userEvent.setup()
+    const calls = mockBackend()
+    signedInAt('#/settings?tab=colours')
+
+    const hex = await screen.findByLabelText('Hex code of colour 1')
+    await user.clear(hex)
+    await user.type(hex, 'ff00a') // incomplet : rien ne change
+    expect(hex).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText('Not saved')).toBeNull()
+    await user.type(hex, 'a')
+    expect(screen.getByText('Not saved')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Use #22E58A' }))
+    expect(screen.getByRole('button', { name: 'Use #22E58A' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Colour 1 saved.')).toBeInTheDocument()
+    expect(calls.filter((c) => c.method === 'PUT')).toEqual([
+      {
+        method: 'PUT',
+        path: '/profile/1/palette',
+        body: { colors: [{ id: 1, color: '#22E58A' }] },
+      },
+    ])
+  })
+
   it('cancels an edit without sending anything', async () => {
     const user = userEvent.setup()
     const calls = mockBackend()

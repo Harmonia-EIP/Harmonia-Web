@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { UserMinus } from 'lucide-react'
+import { Globe, Lock, UserMinus, Users } from 'lucide-react'
 import { Field, NoticeBox } from '../../components/accountUi'
 import { useAction } from '../../components/useAction'
 import { routes } from '../../router'
@@ -299,18 +299,15 @@ function FriendPicker({
 
 type Visibility = 'private' | 'shared' | 'published'
 
-const VISIBILITIES: { key: Visibility; label: string; hint: string }[] = [
-  { key: 'private', label: 'Private', hint: 'Only you can see it.' },
-  {
-    key: 'shared',
-    label: 'Shared',
-    hint: 'You and the friends you pick can see it.',
-  },
-  {
-    key: 'published',
-    label: 'Published',
-    hint: 'Everyone can see it, in the gallery.',
-  },
+const VISIBILITIES: {
+  key: Visibility
+  label: string
+  hint: string
+  Icon: typeof Lock
+}[] = [
+  { key: 'private', label: 'Private', hint: 'Only you', Icon: Lock },
+  { key: 'shared', label: 'Shared', hint: 'Friends you pick', Icon: Users },
+  { key: 'published', label: 'Published', hint: 'Everyone', Icon: Globe },
 ]
 
 /**
@@ -399,27 +396,28 @@ export function SavePresetDialog({
 
         <TagPicker tags={tags} onChange={setTags} />
 
-        <fieldset className="cm-chipset">
+        <fieldset className="cm-visibility">
           <legend className="hm-field-label">Who can see it</legend>
-          {VISIBILITIES.map((v) => (
-            <label
-              key={v.key}
-              className={`ac-chip${visibility === v.key ? ' is-active' : ''}`}
-            >
-              <input
-                type="radio"
-                name="cm-visibility"
-                className="sr-only"
-                checked={visibility === v.key}
-                onChange={() => setVisibility(v.key)}
-              />
-              {v.label}
-            </label>
-          ))}
+          <div className="cm-visibility-options">
+            {VISIBILITIES.map(({ key, label, hint, Icon }) => (
+              <label
+                key={key}
+                className={`cm-visibility-option${visibility === key ? ' is-active' : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="cm-visibility"
+                  className="sr-only"
+                  checked={visibility === key}
+                  onChange={() => setVisibility(key)}
+                />
+                <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                <span className="cm-visibility-label">{label}</span>
+                <small>{hint}</small>
+              </label>
+            ))}
+          </div>
         </fieldset>
-        <p className="hm-modal-sub cm-visibility-hint">
-          {VISIBILITIES.find((v) => v.key === visibility)?.hint}
-        </p>
 
         {visibility === 'shared' &&
           (friends.error ? (

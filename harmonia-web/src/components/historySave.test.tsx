@@ -161,7 +161,7 @@ describe('Save a generation from the history', () => {
     const { user, dialog } = await openSaveDialog()
 
     await user.click(dialog.getByText('Published'))
-    expect(dialog.getByText(/Everyone can see it/)).toBeInTheDocument()
+    expect(dialog.getByRole('radio', { name: /Published/ })).toBeChecked()
     await user.click(dialog.getByRole('button', { name: 'Save and publish' }))
 
     expect(

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type CSSProperties } from 'react'
 import {
   Bell,
   ChevronRight,
@@ -6,6 +6,8 @@ import {
   Mail,
   MessageSquareText,
   Palette,
+  Pipette,
+  RotateCcw,
   UserRound,
   type LucideIcon,
 } from 'lucide-react'
@@ -18,6 +20,7 @@ import { useAction } from './useAction'
 import type { useAuth } from './useAuth'
 import {
   DEFAULT_PALETTE,
+  readableAccent,
   setPrefs,
   syncPalette,
   usePrefs,
@@ -323,50 +326,198 @@ function ColourSettings({ session }: { session: Session }) {
         </div>
       </fieldset>
 
-      <div className="st-edit">
-        <label className="st-edit-label" htmlFor="st-colour-input">
-          Edit colour {active}
-        </label>
-        <input
-          id="st-colour-input"
-          type="color"
-          className="st-colour-input"
-          value={(editing ? draft : current).toLowerCase()}
-          onChange={(e) => {
-            setNotice(null)
-            setDraft(e.target.value)
-          }}
-        />
-        <span className="st-edit-hex">
-          {(editing ? draft : current).toUpperCase()}
-        </span>
-        {editing && (
-          <span className="st-edit-actions">
-            <button
-              type="button"
-              className="am-chip-btn"
-              disabled={busy}
-              onClick={save}
-            >
-              {busy ? 'Saving…' : 'Save'}
-            </button>
-            <button
-              type="button"
-              className="am-chip-btn"
-              disabled={busy}
-              onClick={() => setDraft(null)}
-            >
-              Cancel
-            </button>
-          </span>
-        )}
-      </div>
+      <ColourEditor
+        key={active}
+        id={active}
+        saved={current}
+        draft={editing ? draft : null}
+        busy={busy}
+        onDraft={(colour) => {
+          setNotice(null)
+          setDraft(colour)
+        }}
+        onSave={save}
+        onCancel={() => setDraft(null)}
+      />
 
-      <p className="am-hint">
-        Very dark colours are lightened on the site so text stays readable.
-      </p>
       <NoticeBox notice={notice} />
     </>
+  )
+}
+
+/** Couleurs proposées en un clic (celles du plugin, puis quelques autres). */
+const SUGGESTED = [
+  '#00D4FF',
+  '#7B8CFF',
+  '#9AA5B8',
+  '#22E58A',
+  '#FFC53D',
+  '#FF7A45',
+  '#FF4D8D',
+  '#B26BFF',
+]
+
+const HEX = /^#?([0-9a-f]{6})$/i
+
+/**
+ * Réglage d'une couleur : grand aperçu cliquable (sélecteur du système),
+ * code hexadécimal modifiable, couleurs proposées et rendu sur le site.
+ * Rien n'est envoyé avant « Save » (le backend limite les appels).
+ */
+function ColourEditor({
+  id,
+  saved,
+  draft,
+  busy,
+  onDraft,
+  onSave,
+  onCancel,
+}: {
+  id: number
+  saved: string
+  draft: string | null
+  busy: boolean
+  onDraft: (colour: string) => void
+  onSave: () => void
+  onCancel: () => void
+}) {
+  const shown = (draft ?? saved).toUpperCase()
+  // Texte tapé dans le champ hex, tant qu'il n'est pas un code complet
+  const [hexText, setHexText] = useState<string | null>(null)
+  const [r, g, b] = readableAccent(shown)
+  const raw = shown.match(/[0-9A-F]{2}/g)!.map((x) => parseInt(x, 16))
+  const lightened = raw[0] !== r || raw[1] !== g || raw[2] !== b
+  const fallback = DEFAULT_PALETTE[id - 1]
+
+  const pick = (colour: string) => {
+    setHexText(null)
+    onDraft(colour.toUpperCase())
+  }
+
+  return (
+    <section
+      className={`st-editor${draft ? ' is-editing' : ''}`}
+      style={
+        {
+          '--st-colour': shown,
+          '--st-readable': `${r} ${g} ${b}`,
+        } as CSSProperties
+      }
+      aria-label={`Colour ${id} editor`}
+    >
+      <div className="st-editor-main">
+        <label className="st-picker">
+          <input
+            type="color"
+            className="st-picker-input"
+            aria-label={`Edit colour ${id}`}
+            value={shown.toLowerCase()}
+            onChange={(e) => pick(e.target.value)}
+          />
+          <span className="st-picker-dot" aria-hidden="true">
+            <Pipette size={18} strokeWidth={2} />
+          </span>
+        </label>
+
+        <div className="st-editor-fields">
+          <p className="st-editor-title">
+            Colour {id}
+            {draft && <span className="st-editor-dirty">Not saved</span>}
+          </p>
+
+          <label className="st-hex">
+            <span className="st-hex-hash" aria-hidden="true">
+              #
+            </span>
+            <input
+              type="text"
+              aria-label={`Hex code of colour ${id}`}
+              inputMode="text"
+              spellCheck={false}
+              maxLength={7}
+              value={hexText ?? shown.slice(1)}
+              aria-invalid={hexText !== null && !HEX.test(hexText)}
+              onChange={(e) => {
+                const value = e.target.value.trim()
+                setHexText(value)
+                const m = value.match(HEX)
+                if (m) onDraft(`#${m[1].toUpperCase()}`)
+              }}
+              onBlur={() => setHexText(null)}
+            />
+          </label>
+
+          <div
+            className="st-suggested"
+            role="group"
+            aria-label="Suggested colours"
+          >
+            {SUGGESTED.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className="st-suggested-dot"
+                style={{ background: c }}
+                aria-label={`Use ${c}`}
+                aria-pressed={shown === c}
+                onClick={() => pick(c)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="st-preview" aria-hidden="true">
+          <span className="st-preview-label">On the site</span>
+          <span className="st-preview-chip">Selected</span>
+          <span className="st-preview-btn">Generate</span>
+          <span className="st-preview-text">Accent text</span>
+        </div>
+      </div>
+
+      <div className="st-editor-foot">
+        <p className="am-hint">
+          {lightened
+            ? 'This colour is a bit dark: the site shows it lighter so text stays readable. The plugin keeps it as is.'
+            : 'Nothing is sent until you save.'}
+        </p>
+        <div className="st-editor-actions">
+          {shown !== fallback.toUpperCase() && (
+            <button
+              type="button"
+              className="st-link-btn"
+              disabled={busy}
+              onClick={() => pick(fallback)}
+            >
+              <RotateCcw size={13} strokeWidth={2} />
+              Default
+            </button>
+          )}
+          {draft && (
+            <>
+              <button
+                type="button"
+                className="am-chip-btn"
+                disabled={busy}
+                onClick={() => {
+                  setHexText(null)
+                  onCancel()
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="hm-modal-submit st-save"
+                disabled={busy}
+                onClick={onSave}
+              >
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }
 
