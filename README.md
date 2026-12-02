@@ -159,10 +159,10 @@ Harmonia-Web/
         └── community/        Partie communautaire (F21–F34)
             ├── api.ts                 Client typé : presets, partage, liste, notes, commentaires, amis, notifications
             ├── errors.ts              Message affiché pour chaque error_code
-            ├── format.ts              Libellés (badges, statuts, notifications) et dates
+            ├── format.ts              Libellés (statuts, notifications) et dates
             ├── session.ts             Contexte : token, profil, modérateur, connexion, toasts
             ├── useResource.ts         Chargement de données (ignore les réponses périmées)
-            ├── ui.tsx                 Badges, étoiles, pagination, modales, tableaux de paramètres
+            ├── ui.tsx                 Statuts, étoiles, pagination, modales, tableaux de paramètres
             ├── Frame.tsx              Cadre des pages + navigation
             ├── NotificationBell.tsx   Cloche (pastille rafraîchie toutes les 45 s)
             ├── CommunityRoutes.tsx    Choix de la page d'après le hash

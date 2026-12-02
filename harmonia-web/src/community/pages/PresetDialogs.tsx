@@ -320,13 +320,11 @@ const VISIBILITIES: { key: Visibility; label: string; hint: string }[] = [
 export function SavePresetDialog({
   name: initialName,
   parameters,
-  badges,
   onClose,
   onSaved,
 }: {
   name: string
   parameters: Record<string, number>
-  badges: api.Badge[]
   onClose: () => void
   onSaved: (preset: api.PresetDetail) => void
 }) {
@@ -352,7 +350,6 @@ export function SavePresetDialog({
       let preset = await api.createPreset(token, {
         name: name.trim(),
         parameters,
-        badges,
         description: description.trim() || undefined,
         tags,
       })

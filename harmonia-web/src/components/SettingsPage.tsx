@@ -376,7 +376,7 @@ const TOOLTIP_LEVELS: { value: TooltipLevel; label: string; hint: string }[] = [
   {
     value: 'all',
     label: 'All tooltips',
-    hint: 'Sound parameters and interface (badges, buttons, stats).',
+    hint: 'Sound parameters and interface (status, buttons, stats).',
   },
   {
     value: 'audio',

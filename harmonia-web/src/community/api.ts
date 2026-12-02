@@ -12,8 +12,6 @@ type Token = string | null
 
 // ─── Types ───────────────────────────────────────────────────
 
-/** Badges du plugin (F21), cumulables, dans l'ordre canonique. */
-export type Badge = 'ai_generated' | 'ai_refined' | 'manual'
 export type PresetStatus = 'private' | 'shared' | 'published'
 export type GallerySort = 'recent' | 'rating' | 'popular'
 
@@ -28,7 +26,6 @@ export type RemixRef = { id: number; name: string; author: Author }
 export type PresetSummary = {
   id: number
   name: string
-  badges: Badge[]
   status: PresetStatus
   tags: string[]
   author: Author
@@ -76,7 +73,6 @@ export type ParameterChange = {
 }
 
 export type Proposal = {
-  badges: Badge[]
   parameters: Record<string, number>
   changes: ParameterChange[]
 }
@@ -140,7 +136,6 @@ export type PresetChanges = {
 export type PresetCreate = {
   name: string
   parameters: Record<string, number>
-  badges: Badge[]
   description?: string
   tags?: string[]
 }
@@ -148,8 +143,6 @@ export type PresetCreate = {
 export type GalleryQuery = {
   sort?: GallerySort
   tags?: string[]
-  /** Le preset doit avoir tous les badges demandés. */
-  badges?: Badge[]
   q?: string
   page?: number
   page_size?: number

@@ -13,7 +13,6 @@ import {
   Empty,
   ErrorState,
   Loading,
-  PresetBadges,
   Pagination,
 } from '../ui'
 import { useResource } from '../useResource'
@@ -207,7 +206,6 @@ function CommentItem({
               <p className="cm-proposal-head">
                 <Lightbulb size={14} strokeWidth={2} aria-hidden="true" />
                 <strong>Proposal</strong>
-                <PresetBadges badges={comment.proposal.badges} />
                 <span>
                   {comment.proposal.changes.length} parameter
                   {comment.proposal.changes.length === 1 ? '' : 's'} changed

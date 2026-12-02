@@ -118,23 +118,19 @@ describe('community api client', () => {
         }),
     )
 
-  it('repeats tags and badges in the gallery query', async () => {
+  it('repeats tags in the gallery query', async () => {
     const fetch = ok({ items: [], total: 0, page: 1, page_size: 20 })
     vi.stubGlobal('fetch', fetch)
     await api.getGallery(null, {
       sort: 'rating',
       tags: ['bass', 'dark'],
-      badges: ['ai_generated', 'manual'],
       q: 'warm',
       page: 2,
     })
     const url = new URL(fetch.mock.calls[0][0])
     expect(url.pathname).toBe('/presets/gallery')
     expect(url.searchParams.getAll('tags')).toEqual(['bass', 'dark'])
-    expect(url.searchParams.getAll('badges')).toEqual([
-      'ai_generated',
-      'manual',
-    ])
+    expect(url.searchParams.has('badges')).toBe(false)
     expect(url.searchParams.get('sort')).toBe('rating')
     expect(url.searchParams.get('q')).toBe('warm')
     expect(url.searchParams.get('page')).toBe('2')

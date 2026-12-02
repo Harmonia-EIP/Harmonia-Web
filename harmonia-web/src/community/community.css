@@ -118,7 +118,7 @@
   color: #ff9a9a;
 }
 
-/* ─── Badges, tags, auteur ───────────────────────────────── */
+/* ─── Statuts, tags, auteur ───────────────────────────────── */
 .cm-badge {
   display: inline-flex;
   align-items: center;
@@ -129,30 +129,6 @@
   font-size: 11px;
   letter-spacing: 0.06em;
   white-space: nowrap;
-}
-
-.cm-badges {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.cm-preset-badge--ai_generated {
-  color: #9cc8ff;
-  border-color: rgb(var(--hm-accent-rgb) / 0.45);
-  background: rgb(var(--hm-accent-rgb) / 0.1);
-}
-
-.cm-preset-badge--ai_refined {
-  color: #c7b4ff;
-  border-color: rgba(160, 130, 255, 0.45);
-  background: rgba(160, 130, 255, 0.1);
-}
-
-.cm-preset-badge--manual {
-  color: #9fe3c0;
-  border-color: rgba(90, 210, 150, 0.45);
-  background: rgba(90, 210, 150, 0.1);
 }
 
 .cm-status--private {

@@ -5,14 +5,7 @@ import * as api from '../api'
 import { errorMessage } from '../errors'
 import { formatDateTime } from '../format'
 import { useCommunity } from '../session'
-import {
-  AuthorChip,
-  ChangesTable,
-  Empty,
-  ErrorState,
-  Loading,
-  PresetBadges,
-} from '../ui'
+import { AuthorChip, ChangesTable, Empty, ErrorState, Loading } from '../ui'
 import { useResource } from '../useResource'
 
 /**
@@ -62,7 +55,6 @@ export default function Versions({ preset }: { preset: api.PresetDetail }) {
           <header className="cm-comment-head">
             <AuthorChip author={v.author} />
             <time dateTime={v.created_at}>{formatDateTime(v.created_at)}</time>
-            {v.proposal && <PresetBadges badges={v.proposal.badges} />}
             <button
               type="button"
               className="am-chip-btn cm-push-right"

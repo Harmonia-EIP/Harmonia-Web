@@ -39,7 +39,6 @@ function mockBackend({
   const preset = () => ({
     id: 42,
     name: 'Dark bass',
-    badges: ['ai_generated'],
     status,
     tags: [],
     author: { id: 1, username: 'ada', avatar_url: null },
@@ -151,7 +150,6 @@ describe('Save a generation from the history', () => {
           name: 'Dark bass',
           // Seules les valeurs numériques deviennent des paramètres
           parameters: { filter_cutoff: 0.3, reverb_mix: 0.5 },
-          badges: ['ai_generated'],
           tags: ['bass'],
         },
       },
@@ -192,10 +190,7 @@ describe('Save a generation from the history', () => {
       await screen.findByRole('link', { name: /Open preset · Shared/ }),
     ).toBeInTheDocument()
     expect(writes(calls)).toEqual([
-      expect.objectContaining({
-        path: '/presets',
-        body: expect.objectContaining({ badges: ['ai_refined'] }),
-      }),
+      expect.objectContaining({ method: 'POST', path: '/presets' }),
       { method: 'POST', path: '/presets/42/shares', body: { user_ids: [2] } },
     ])
   })

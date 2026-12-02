@@ -16,41 +16,15 @@ import { useAction } from '../components/useAction'
 import { routes } from '../router'
 import type {
   Author,
-  Badge,
   ParameterChange,
   PresetStatus,
   PresetSummary,
 } from './api'
 import { errorMessage } from './errors'
-import {
-  displayName,
-  formatParam,
-  BADGE_HINTS,
-  BADGE_LABELS,
-  STATUS_HINTS,
-  STATUS_LABELS,
-} from './format'
+import { displayName, formatParam, STATUS_HINTS, STATUS_LABELS } from './format'
 import './community.css'
 
-// ─── Badges ──────────────────────────────────────────────────
-
-/** Badges du plugin, cumulables (ex. AI generated + Manual). */
-export function PresetBadges({ badges }: { badges: Badge[] }) {
-  return (
-    <span className="cm-badges">
-      {badges.map((b) => (
-        <Tip
-          key={b}
-          kind="interface"
-          text={BADGE_HINTS[b]}
-          className={`cm-badge cm-preset-badge cm-preset-badge--${b}`}
-        >
-          {BADGE_LABELS[b] ?? b}
-        </Tip>
-      ))}
-    </span>
-  )
-}
+// ─── Statut ──────────────────────────────────────────────────
 
 export function StatusBadge({ status }: { status: PresetStatus }) {
   return (
@@ -230,7 +204,6 @@ export function PresetRow({
           {preset.name}
         </a>
         <div className="cm-row-meta">
-          <PresetBadges badges={preset.badges} />
           {showStatus && <StatusBadge status={preset.status} />}
           {showAuthor && <AuthorChip author={preset.author} />}
           <TagList tags={preset.tags} />

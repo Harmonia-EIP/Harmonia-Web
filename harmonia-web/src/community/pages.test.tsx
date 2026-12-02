@@ -71,7 +71,6 @@ function preset(over: Partial<api.PresetDetail> = {}): api.PresetDetail {
   return {
     id: 10,
     name: 'Warm pad',
-    badges: ['ai_generated', 'manual'],
     status: 'published',
     tags: ['pad'],
     author: bob,
@@ -164,7 +163,7 @@ afterEach(() => {
 // ─── Page d'un preset ────────────────────────────────────────
 
 describe('PresetPage', () => {
-  it('shows the remix link, badge and read-only parameters', async () => {
+  it('shows the remix link and read-only parameters', async () => {
     mockApi({
       'GET /presets/10': preset({
         is_remix: true,
@@ -176,10 +175,8 @@ describe('PresetPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Warm pad' }),
     ).toBeInTheDocument()
-    // Badges cumulés : AI generated + Manual
-    expect(screen.getByText('AI generated')).toBeInTheDocument()
-    expect(screen.getByText('Manual')).toBeInTheDocument()
-    expect(screen.queryByText('AI refined')).toBeNull()
+    // Plus de badge IA / manuel : juste un preset Harmonia
+    expect(screen.queryByText(/AI generated|AI refined|Manual/)).toBeNull()
     expect(screen.getByRole('link', { name: 'Dark pad' })).toHaveAttribute(
       'href',
       '#/presets/3',
@@ -362,7 +359,6 @@ describe('Comments', () => {
           can_edit: true,
           can_delete: true,
           proposal: {
-            badges: ['ai_generated', 'ai_refined'],
             parameters: {},
             changes: [
               { name: 'cutoff', old: 0.4, new: 0.7 },
@@ -379,7 +375,6 @@ describe('Comments', () => {
     expect(screen.getByText('Still here')).toBeInTheDocument()
     expect(screen.getByText('edited')).toBeInTheDocument()
     expect(screen.getByText('Proposal')).toBeInTheDocument()
-    expect(screen.getByText('AI refined')).toBeInTheDocument()
     expect(screen.getByText('added')).toBeInTheDocument()
     expect(screen.getByText('removed')).toBeInTheDocument()
     // Modifier / Supprimer seulement si l'API l'autorise
@@ -449,7 +444,6 @@ describe('Versions', () => {
         comment({
           id: 7,
           proposal: {
-            badges: ['manual'],
             parameters: {},
             changes: [{ name: 'cutoff', old: 0.4, new: 0.5 }],
           },
@@ -494,30 +488,6 @@ describe('Gallery', () => {
     )
     const gallery = calls.filter((c) => c.path === '/presets/gallery')
     expect(gallery[0].url.searchParams.get('sort')).toBe('recent')
-  })
-
-  it('filters on several badges at once', async () => {
-    const user = userEvent.setup()
-    const calls = mockApi({
-      'GET /presets/tags': [],
-      'GET /presets/gallery': page([]),
-    })
-    renderAt('#/gallery', { token: null, me: null })
-    await screen.findByText('No presets found.')
-
-    await user.click(screen.getByText('AI generated'))
-    await user.click(screen.getByText('Manual'))
-    await waitFor(() =>
-      expect(window.location.hash).toBe(
-        '#/gallery?badges=ai_generated&badges=manual',
-      ),
-    )
-    await waitFor(() =>
-      expect(calls.at(-1)?.url.searchParams.getAll('badges')).toEqual([
-        'ai_generated',
-        'manual',
-      ]),
-    )
   })
 })
 

@@ -19,7 +19,6 @@ import {
   ConfirmDialog,
   ErrorState,
   Loading,
-  PresetBadges,
   ParamsTable,
   RatingSummary,
   StarInput,
@@ -131,7 +130,6 @@ export default function PresetPage({ id }: { id: number }) {
           <h1 className="hm-project-title cm-title">{preset.name}</h1>
           <div className="cm-row-meta">
             <AuthorChip author={preset.author} />
-            <PresetBadges badges={preset.badges} />
             <StatusBadge status={preset.status} />
             <TagList tags={preset.tags} />
           </div>

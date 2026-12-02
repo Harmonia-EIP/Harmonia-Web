@@ -24,7 +24,7 @@ import {
   toDate,
 } from './accountUtils'
 import { routes } from '../router'
-import { STATUS_LABELS, historyBadges } from '../community/format'
+import { STATUS_LABELS } from '../community/format'
 import { SavePresetDialog } from '../community/pages/PresetDialogs'
 import { SectionHead } from '../community/ui'
 import type { PresetDetail } from '../community/api'
@@ -420,7 +420,6 @@ function HistoryCard({
         <SavePresetDialog
           name={entry.name}
           parameters={numeric}
-          badges={historyBadges(entry.type)}
           onClose={() => setSaving(false)}
           onSaved={setSaved}
         />
