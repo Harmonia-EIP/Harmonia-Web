@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { X } from 'lucide-react'
 import './InstallguideModal.css'
 
 /**
@@ -10,8 +11,7 @@ import './InstallguideModal.css'
  *   <button onClick={() => setOpen(true)}>Guide d'installation</button>
  *   <InstallGuideModal open={open} onClose={() => setOpen(false)} />
  *
- * Couleurs : surcharge --hg-accent, --hg-bg, --hg-text... sur un parent
- * ou dans ton :root pour l'adapter au site.
+ * Style : celui des modales du site (FeedbackModal), couleur d'accent comprise.
  */
 
 type Tab = 'vst3' | 'standalone'
@@ -37,16 +37,16 @@ type Props = {
 
 const GUIDES: Record<Tab, Guide> = {
   vst3: {
-    label: 'Plugin VST3',
-    intro: 'À utiliser dans ton DAW (FL Studio, Ableton, Reaper…).',
+    label: 'VST3 plugin',
+    intro: 'Use it in your DAW (FL Studio, Ableton, Reaper…).',
     steps: [
       {
-        title: 'Télécharger et extraire',
-        text: "Clique sur « DOWNLOAD THE PLUGIN » en haut de la page, puis extrais l'archive .zip.",
+        title: 'Download and extract',
+        text: 'Click “Download the plugin” at the top of the page, then extract the .zip archive.',
       },
       {
-        title: 'Copier le .vst3 dans le dossier VST3',
-        text: 'Place le fichier Harmonia.vst3 dans le dossier de ton système :',
+        title: 'Copy the .vst3 to your VST3 folder',
+        text: 'Put Harmonia.vst3 in the VST3 folder of your system:',
         rows: [
           ['Windows', 'C:\\Program Files\\Common Files\\VST3'],
           ['macOS', '/Library/Audio/Plug-Ins/VST3'],
@@ -54,8 +54,8 @@ const GUIDES: Record<Tab, Guide> = {
         ],
       },
       {
-        title: 'Rescanner les plugins dans ton DAW',
-        text: "Relance l'analyse des plugins :",
+        title: 'Rescan plugins in your DAW',
+        text: 'Run the plugin scan again:',
         rows: [
           ['FL Studio', 'Options > Manage plugins > Find installed plugins'],
           ['Ableton Live', 'Preferences > Plug-ins > Rescan'],
@@ -64,30 +64,30 @@ const GUIDES: Record<Tab, Guide> = {
         ],
       },
       {
-        title: 'Ajouter Harmonia à ton projet',
-        text: "Ouvre le navigateur de plugins de ton DAW et ajoute Harmonia. C'est prêt.",
+        title: 'Add Harmonia to your project',
+        text: 'Open the plugin browser of your DAW and add Harmonia. You are ready.',
       },
     ],
-    note: "Harmonia n'apparaît pas ? Vérifie que le .vst3 est bien sorti du .zip et dans un dossier scanné, puis redémarre le DAW.",
+    note: 'Harmonia does not show up? Check that the .vst3 is out of the .zip and in a scanned folder, then restart your DAW.',
   },
   standalone: {
     label: 'Standalone',
-    intro: 'Application autonome, sans DAW. Windows uniquement.',
+    intro: 'A standalone app, no DAW needed. Windows only.',
     steps: [
       {
-        title: "Télécharger l'archive",
-        text: 'Clique sur « DOWNLOAD STANDALONE » en haut de la page.',
+        title: 'Download the archive',
+        text: 'Click “Download standalone” at the top of the page.',
       },
       {
-        title: 'Extraire le .zip',
-        text: "Clic droit sur l'archive, puis « Extraire tout… ».",
+        title: 'Extract the .zip',
+        text: 'Right-click the archive, then “Extract all…”.',
       },
       {
-        title: 'Lancer Harmonia.exe',
-        text: 'Double-clique sur Harmonia.exe dans le dossier extrait.',
+        title: 'Run Harmonia.exe',
+        text: 'Double-click Harmonia.exe in the extracted folder.',
       },
     ],
-    note: 'Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires » puis « Exécuter quand même ».',
+    note: 'If Windows shows “Windows protected your PC”, click “More info”, then “Run anyway”.',
   },
 }
 
@@ -214,8 +214,9 @@ function ModalContent({ onClose, defaultTab = 'vst3' }: Props) {
       >
         <div className="igm-head">
           <div>
+            <p className="igm-eyebrow">User guide</p>
             <h2 className="igm-title" id="igm-title">
-              Installer Harmonia
+              Install Harmonia
             </h2>
             <p className="igm-sub">{guide.intro}</p>
           </div>
@@ -223,9 +224,9 @@ function ModalContent({ onClose, defaultTab = 'vst3' }: Props) {
             ref={closeRef}
             className="igm-close"
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label="Close"
           >
-            ×
+            <X size={16} strokeWidth={2} />
           </button>
         </div>
 
@@ -275,7 +276,7 @@ function ModalContent({ onClose, defaultTab = 'vst3' }: Props) {
                 }}
               >
                 <p className="igm-count">
-                  Étape {i + 1} sur {total}
+                  Step {i + 1} of {total}
                 </p>
                 <h3>{s.title}</h3>
                 <p className="igm-text">{s.text}</p>
@@ -301,7 +302,7 @@ function ModalContent({ onClose, defaultTab = 'vst3' }: Props) {
             onClick={() => goTo(step - 1)}
             disabled={step === 0}
           >
-            Précédent
+            Back
           </button>
 
           <div className="igm-dots">
@@ -309,7 +310,7 @@ function ModalContent({ onClose, defaultTab = 'vst3' }: Props) {
               <button
                 key={s.title}
                 className="igm-dot"
-                aria-label={`Aller à l'étape ${i + 1}`}
+                aria-label={`Go to step ${i + 1}`}
                 aria-current={i === step}
                 onClick={() => goTo(i)}
               />
@@ -320,7 +321,7 @@ function ModalContent({ onClose, defaultTab = 'vst3' }: Props) {
             className="igm-btn igm-btn--primary"
             onClick={() => (isLast ? onClose() : goTo(step + 1))}
           >
-            {isLast ? 'Terminé' : 'Suivant'}
+            {isLast ? 'Done' : 'Next'}
           </button>
         </div>
       </div>

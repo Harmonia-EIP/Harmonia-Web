@@ -15,7 +15,7 @@
 .hm-project-shell {
   position: relative;
   z-index: 2;
-  max-width: 1080px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 28px clamp(20px, 5vw, 56px) 80px;
 }

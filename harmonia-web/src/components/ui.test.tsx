@@ -5,6 +5,7 @@ import App from '../App'
 import AuthModal from './AuthModal'
 import DownloadButtons from './DownloadButtons'
 import FeedbackModal from './FeedbackModal'
+import InstallGuideModal from './InstallguideModal'
 import type { useAuth } from './useAuth'
 
 type Auth = ReturnType<typeof useAuth>
@@ -233,5 +234,36 @@ describe('App', () => {
       await screen.findByRole('button', { name: /back to home/i }),
     ).toBeInTheDocument()
     window.location.hash = ''
+  })
+})
+
+describe('InstallGuideModal', () => {
+  it('walks through the steps and closes on the last one', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    // Absent de jsdom (le carrousel mesure la largeur des cartes)
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
+    render(<InstallGuideModal open onClose={onClose} />)
+
+    expect(
+      screen.getByRole('dialog', { name: 'Install Harmonia' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled()
+
+    await user.click(screen.getByRole('tab', { name: 'Standalone' }))
+    for (let i = 0; i < 2; i++) {
+      await user.click(screen.getByRole('button', { name: 'Next' }))
+    }
+    expect(
+      screen.getByRole('button', { name: 'Go to step 3' }),
+    ).toHaveAttribute('aria-current', 'true')
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    expect(onClose).toHaveBeenCalled()
   })
 })
