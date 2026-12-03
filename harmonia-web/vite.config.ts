@@ -15,7 +15,7 @@ export default defineConfig({
       exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
       reporter: ['text', 'text-summary', 'html'],
       // Seuil plancher : la CI échoue si la couverture baisse sous ces valeurs.
-      thresholds: { lines: 40, statements: 40, functions: 35, branches: 35 },
+      thresholds: { lines: 80, statements: 75, functions: 75, branches: 70 },
     },
   },
 })

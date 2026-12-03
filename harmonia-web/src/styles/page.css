@@ -1,0 +1,134 @@
+/* Cadre des pages intérieures (projet, compte, réglages, communauté) :
+   coque, barre du haut, bouton retour, titres, sections, pied. */
+
+/* The landing root is overflow:hidden + viewport-locked; the project page
+   scrolls, so we relax those and pin the animated background to the viewport. */
+
+.hm-project {
+  overflow: visible;
+  height: auto;
+}
+
+.hm-project .harmonia-canvas,
+.hm-project .harmonia-grain,
+.hm-project .harmonia-vignette {
+  position: fixed;
+}
+
+.hm-project-shell {
+  position: relative;
+  z-index: 2;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px clamp(20px, 5vw, 56px) 80px;
+}
+
+/* ── NAV ───────────────────────────────────────────────── */
+
+.hm-project-nav {
+  margin-bottom: clamp(40px, 8vh, 90px);
+}
+
+.hm-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--hm-ink-dim);
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.hm-back-btn:hover {
+  color: var(--hm-ink);
+  border-color: rgb(var(--hm-accent-rgb) / 0.55);
+  background: rgb(var(--hm-accent-rgb) / 0.08);
+  transform: translateX(-2px);
+}
+
+/* ── HERO ──────────────────────────────────────────────── */
+
+.hm-project-hero {
+  max-width: 760px;
+  margin-bottom: 56px;
+}
+
+.hm-project-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  font-size: clamp(46px, 7vw, 92px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 24px 0 28px;
+}
+
+.hm-project-title em {
+  font-style: normal;
+  font-weight: 300;
+  color: var(--hm-blue);
+  text-shadow:
+    0 0 24px rgb(var(--hm-accent-rgb) / 0.45),
+    0 0 60px rgb(var(--hm-accent-rgb) / 0.2);
+}
+
+.hm-project-lead {
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.8;
+  color: rgba(233, 236, 243, 0.74);
+  font-weight: 300;
+}
+
+/* ── GENERIC SECTION ───────────────────────────────────── */
+
+.hm-section {
+  margin-bottom: 72px;
+}
+
+.hm-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hm-line);
+}
+
+.hm-section-index {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--hm-blue);
+}
+
+.hm-section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  font-size: clamp(22px, 2.6vw, 32px);
+  letter-spacing: -0.02em;
+}
+
+/* ── FOOTER ────────────────────────────────────────────── */
+
+.hm-project-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 28px;
+  border-top: 1px solid var(--hm-line);
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hm-ink-dim);
+}

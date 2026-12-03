@@ -1,0 +1,58 @@
+.hm-cat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hm-cat-chip {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--hm-ink-dim);
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.hm-cat-chip:hover {
+  color: var(--hm-ink);
+  border-color: rgb(var(--hm-accent-rgb) / 0.4);
+}
+
+.hm-cat-chip.is-active {
+  color: #eaf3ff;
+  border-color: rgb(var(--hm-accent-rgb) / 0.7);
+  background: rgb(var(--hm-accent-rgb) / 0.16);
+  box-shadow: 0 0 16px rgb(var(--hm-accent-rgb) / 0.2);
+}
+
+.hm-modal-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 14px 4px;
+  color: var(--hm-blue);
+}
+
+.hm-modal-success h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--hm-ink);
+  margin: 16px 0 8px;
+}
+
+.hm-modal-success p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(233, 236, 243, 0.65);
+  font-weight: 300;
+  max-width: 320px;
+}
