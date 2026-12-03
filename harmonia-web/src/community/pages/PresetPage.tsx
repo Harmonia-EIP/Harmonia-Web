@@ -24,6 +24,7 @@ import {
   StarInput,
   StatusBadge,
   TagList,
+  StatusSelect,
 } from '../ui'
 import { useResource } from '../useResource'
 import Comments from './Comments'
@@ -36,7 +37,6 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'comments', label: 'Comments' },
   { key: 'versions', label: 'Versions' },
 ]
-const STATUSES: api.PresetStatus[] = ['private', 'shared', 'published']
 
 type Dialog = 'edit' | 'shares' | 'delete' | null
 
@@ -188,22 +188,13 @@ export default function PresetPage({ id }: { id: number }) {
               <Pencil size={14} strokeWidth={2} />
               Edit
             </button>
-            <label className="cm-select">
-              <span>Status</span>
-              <select
-                value={preset.status}
-                disabled={busy}
-                onChange={(e) =>
-                  void setStatus(e.target.value as api.PresetStatus)
-                }
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {STATUS_LABELS[s]}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <StatusSelect
+              value={preset.status}
+              label="Status"
+              showLabel
+              disabled={busy}
+              onChange={(status) => void setStatus(status)}
+            />
             <button
               type="button"
               className="am-chip-btn"

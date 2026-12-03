@@ -318,26 +318,147 @@
   padding-inline: 10px;
 }
 
-.cm-select {
+/* ─── Menu de statut ─────────────────────────────────────── */
+.cm-status-select {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+}
+
+.cm-status-select-label {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--hm-ink-dim);
 }
 
-.cm-select select {
-  padding: 7px 10px;
+.cm-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px 7px 12px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    filter 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cm-status-btn:hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+
+.cm-status-btn[aria-expanded='true'] {
+  box-shadow: 0 0 0 3px rgb(var(--hm-accent-rgb) / 0.18);
+}
+
+.cm-status-btn:focus-visible {
+  outline: 2px solid var(--hm-blue);
+  outline-offset: 2px;
+}
+
+.cm-status-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cm-status-chevron {
+  margin-left: 2px;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+.cm-status-btn[aria-expanded='true'] .cm-status-chevron {
+  transform: rotate(180deg);
+}
+
+.cm-status-menu {
+  position: fixed;
+  z-index: 1100;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--hm-accent-rgb) / 0.25);
+  background: linear-gradient(
+    180deg,
+    rgba(16, 20, 34, 0.98) 0%,
+    rgba(9, 11, 20, 0.98) 100%
+  );
+  box-shadow:
+    0 18px 40px -12px rgba(0, 0, 0, 0.8),
+    0 0 30px rgb(var(--hm-accent-2-rgb) / 0.12);
+  animation: cm-menu-in 0.16s ease;
+}
+
+.cm-status-menu:focus {
+  outline: none;
+}
+
+.cm-status-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(5, 7, 13, 0.8);
   color: var(--hm-ink);
-  font: inherit;
   cursor: pointer;
 }
 
-.cm-select select:focus-visible {
-  outline: 2px solid var(--hm-blue);
+.cm-status-option.is-focused {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cm-status-option[aria-selected='true'] {
+  background: rgb(var(--hm-accent-rgb) / 0.12);
+}
+
+.cm-status-option-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid;
+}
+
+.cm-status-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 13.5px;
+}
+
+.cm-status-option-text small {
+  font-size: 11.5px;
+  color: var(--hm-ink-dim);
+}
+
+.cm-status-option-check {
+  margin-left: auto;
+  color: rgb(var(--hm-accent-rgb));
+}
+
+@keyframes cm-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-status-menu {
+    animation: none;
+  }
 }
 
 /* ─── Filtres de la galerie ──────────────────────────────── */

@@ -13,10 +13,9 @@ import {
   Loading,
   PresetRow,
   SectionHead,
+  StatusSelect,
 } from '../ui'
 import { useResource } from '../useResource'
-
-const STATUSES: api.PresetStatus[] = ['private', 'shared', 'published']
 
 type Filter = 'all' | 'mine' | 'added'
 
@@ -165,24 +164,11 @@ export default function MyPresetsSection() {
                   actions={
                     p.is_owner ? (
                       <>
-                        <label className="cm-select">
-                          <span className="sr-only">Status of {p.name}</span>
-                          <select
-                            value={p.status}
-                            onChange={(e) =>
-                              void changeStatus(
-                                p,
-                                e.target.value as api.PresetStatus,
-                              )
-                            }
-                          >
-                            {STATUSES.map((s) => (
-                              <option key={s} value={s}>
-                                {STATUS_LABELS[s]}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
+                        <StatusSelect
+                          value={p.status}
+                          label={`Status of ${p.name}`}
+                          onChange={(status) => void changeStatus(p, status)}
+                        />
                         <a className="am-chip-btn" href={routes.preset(p.id)}>
                           Open
                         </a>

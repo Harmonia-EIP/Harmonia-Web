@@ -269,7 +269,48 @@ describe('PresetPage', () => {
     })
     renderAt('#/presets/10')
     await user.click(await screen.findByRole('button', { name: 'Unpublish' }))
-    expect(await screen.findByDisplayValue('Shared')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Status: Shared' }),
+    ).toBeInTheDocument()
+  })
+
+  it('changes the status from the themed menu, with the keyboard too', async () => {
+    const user = userEvent.setup()
+    const calls = mockApi({
+      'GET /presets/10': preset({ is_owner: true, status: 'private' }),
+      'PUT /presets/10/status': (body: unknown) =>
+        preset({ is_owner: true, ...(body as object) }),
+    })
+    renderAt('#/presets/10')
+
+    const button = await screen.findByRole('button', {
+      name: 'Status: Private',
+    })
+    await user.click(button)
+    const menu = screen.getByRole('listbox', { name: 'Status' })
+    expect(within(menu).getAllByRole('option')).toHaveLength(3)
+    expect(
+      within(menu).getByRole('option', { name: /Private/ }),
+    ).toHaveAttribute('aria-selected', 'true')
+
+    // Échap ferme sans rien envoyer
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(button).toHaveFocus()
+
+    // Flèche bas ×2 puis Entrée : Published
+    await user.keyboard('{ArrowDown}')
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+    expect(
+      await screen.findByRole('button', { name: 'Status: Published' }),
+    ).toBeInTheDocument()
+    expect(calls).toContainEqual(
+      expect.objectContaining({
+        method: 'PUT',
+        path: '/presets/10/status',
+        body: { status: 'published' },
+      }),
+    )
   })
 
   it('edits only name, description and tags (tags come from the API)', async () => {
@@ -523,7 +564,9 @@ describe('My presets (one list, synced with the plugin)', () => {
     const mine = screen.getByText('My bass').closest('article')!
     const added = screen.getByText('Warm pad').closest('article')!
     // Le mien : statut modifiable et suppression ; l'autre : retirer
-    expect(within(mine).getByLabelText('Status of My bass')).toBeInTheDocument()
+    expect(
+      within(mine).getByRole('button', { name: /^Status of My bass/ }),
+    ).toBeInTheDocument()
     expect(
       within(mine).getByRole('button', { name: 'Delete My bass' }),
     ).toBeInTheDocument()
