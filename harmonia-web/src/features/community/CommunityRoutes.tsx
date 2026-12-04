@@ -2,7 +2,7 @@ import Frame from './Frame'
 import GalleryPage from './gallery/GalleryPage'
 import NotificationSettingsPage from './notifications/NotificationSettingsPage'
 import PresetPage from './preset/PresetPage'
-import { routes } from '../../lib/router'
+import { replaceHash, routes } from '../../lib/router'
 import { useLayoutEffect } from 'react'
 import { Empty } from '../../ui/States'
 
@@ -47,7 +47,7 @@ export default function CommunityRoutes({ segments }: { segments: string[] }) {
 /** Remplace l'entrée d'historique (le bouton retour ne reboucle pas). */
 function Redirect({ to }: { to: string }) {
   useLayoutEffect(() => {
-    window.location.replace(to)
+    replaceHash(to)
   }, [to])
   return null
 }

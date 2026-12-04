@@ -118,8 +118,14 @@ async function openSaveDialog(name = 'Dark bass') {
   )
   window.location.hash = '#/account?section=history'
   render(<App />)
+  // App complète : au premier test, avec toute la suite en parallèle, le
+  // premier affichage peut dépasser la seconde d'attente par défaut
   await user.click(
-    await screen.findByRole('button', { name: new RegExp(name) }),
+    await screen.findByRole(
+      'button',
+      { name: new RegExp(name) },
+      { timeout: 5000 },
+    ),
   )
   await user.click(screen.getByRole('button', { name: 'Save to My presets' }))
   const dialog = await screen.findByRole('dialog', {

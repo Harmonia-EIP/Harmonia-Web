@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../../app/App'
@@ -150,5 +150,48 @@ describe('InstallGuideModal', () => {
     ).toHaveAttribute('aria-current', 'true')
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(onClose).toHaveBeenCalled()
+  })
+})
+
+describe('Landing', () => {
+  it('flips the plugin picture to show the user guide, then opens the full guide', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
+    render(<App />)
+
+    // plus de bouton « User guide » dans la barre : il est au dos de l'image
+    expect(screen.queryByRole('button', { name: 'User guide' })).toBeNull()
+    const guide = screen.getByLabelText('User guide', { selector: 'section' })
+    expect(guide).toHaveAttribute('aria-hidden', 'true')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Show the user guide' }),
+    )
+    expect(guide).toHaveAttribute('aria-hidden', 'false')
+    expect(
+      within(guide).getByText('Copy the .vst3 to your VST3 folder'),
+    ).toBeInTheDocument()
+
+    await user.click(within(guide).getByRole('button', { name: 'Standalone' }))
+    expect(within(guide).getByText('Run Harmonia.exe')).toBeInTheDocument()
+
+    // le guide complet s'ouvre sur la version choisie
+    await user.click(within(guide).getByRole('button', { name: /full guide/i }))
+    const modal = await screen.findByRole('dialog')
+    expect(
+      within(modal).getByText(/standalone app, no DAW needed/i),
+    ).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    await user.click(
+      within(guide).getByRole('button', { name: 'Back to the plugin picture' }),
+    )
+    expect(guide).toHaveAttribute('aria-hidden', 'true')
   })
 })
