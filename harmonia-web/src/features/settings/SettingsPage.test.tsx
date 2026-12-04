@@ -152,7 +152,7 @@ describe('preferences', () => {
     })
     expect(getPrefs()).toMatchObject({
       active: 1,
-      palette: ['#00D4FF', '#123456', '#9AA5B8'],
+      palette: ['#00D4FF', '#123456', '#D4D8DE'],
     })
   })
 
