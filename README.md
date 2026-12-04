@@ -68,48 +68,112 @@ Elles sont lues au **build** par Vite (préfixe `VITE_`), dans `harmonia-web/.en
 Le routage se fait par hash (`#/…`) : le build statique fonctionne sur n'importe
 quel hébergeur, sans configuration serveur.
 
-| Route       | Composant     | Contenu                                                                     |
-| ----------- | ------------- | --------------------------------------------------------------------------- |
-| `#/`        | `Landing`     | Hero, téléchargements, guide d'installation, accès au compte                |
-| `#/project` | `ProjectPage` | Présentation : pipeline, composants, stack, dépôts, lien vers les métriques |
-| `#/account` | `AccountPage` | Profil, statistiques, historique des générations, réglages du compte        |
+| Route        | Composant      | Contenu                                                                     |
+| ------------ | -------------- | --------------------------------------------------------------------------- |
+| `#/`         | `Landing`      | Hero, téléchargements, guide d'installation, accès au compte                |
+| `#/project`  | `ProjectPage`  | Présentation : pipeline, composants, stack, dépôts, lien vers les métriques |
+| `#/account`  | `AccountPage`  | Profil, statistiques et sections (`?section=`, voir plus bas)               |
+| `#/settings` | `SettingsPage` | Profil, e-mail, mot de passe, couleurs du plugin, info-bulles (`?tab=`)     |
+
+La partie communautaire (`src/community/`) est chargée à la demande dans un
+bundle séparé. Elle utilise les routes `/presets`, `/library`, `/comments`,
+`/friends` et `/notifications` du backend (voir le Swagger `/docs`). Les messages
+d'erreur sont choisis d'après `error_code` (`lib/errors.ts`), jamais
+d'après le texte renvoyé.
+
+**Page compte** : un grand profil avec les statistiques de génération. Les
+onglets **My presets**, **History**, **Shared with me** et **Friends** ouvrent
+une section sous le profil (`#/account?section=presets|history|shared|friends`) :
+le profil se réduit et les statistiques se replient, avec une animation. Les
+anciennes routes `#/presets`, `#/history`, `#/shared`, `#/friends` et
+`#/library` redirigent vers la section. La galerie (`#/gallery`, publique) et
+la page d'un preset (`#/presets/:id`) restent des pages.
+
+**History** : chaque génération peut être sauvegardée dans My presets
+(`POST /presets`), en Private, partagée avec des amis ou publiée directement.
+
+**My presets** est une seule liste, la même que dans le plugin :
+elle affiche `GET /library` (100 presets maximum). Les presets sauvegardés
+depuis le plugin y sont ajoutés automatiquement par le backend ; ceux des
+autres y arrivent par « Add to my presets ». Mes presets s'y gèrent (statut,
+suppression), ceux des autres se retirent.
+
+**Réglages d'interface** (`lib/preferences.ts`) :
+
+- **Couleurs du plugin** : la palette du plugin (3 couleurs + celle
+  sélectionnée), liée au compte (`palette` et `last_color_id` de
+  `GET /profile/me`). Depuis le web on choisit la couleur sélectionnée
+  (`PUT /profile/{id}/palette` avec `last_color_id`) et on modifie une couleur
+  (`colors`, envoyé au clic sur Save, pas à chaque mouvement du curseur).
+  Connecté, le site prend la couleur sélectionnée via les variables CSS
+  `--hm-accent-rgb` / `--hm-accent-2-rgb` (`index.css`) : dans le CSS, utiliser
+  `rgb(var(--hm-accent-rgb) / 0.4)` plutôt qu'un bleu en dur. Une couleur trop
+  sombre est éclaircie sur le site pour rester lisible.
+- **Info-bulles** : tout, paramètres audio seulement, ou aucune (comme dans le
+  plugin). Gardé dans le navigateur. Une info-bulle passe par `Tip` /
+  `useTip` avec son type (`audio` ou `interface`) ; les textes d'aide des
+  paramètres sont dans `lib/paramInfo.ts`.
 
 Les modales **Feedback**, **Connexion / inscription** et **Guide d'installation**
 s'ouvrent par-dessus n'importe quelle page.
 
 ## Architecture
 
+Le code est rangé **par fonctionnalité** (`features/`), au-dessus d'une couche
+partagée (`lib/`, `hooks/`, `ui/`, `styles/`). Règle : une feature peut
+importer la couche partagée, la couche partagée n'importe jamais une feature.
+
 ```
 Harmonia-Web/
-├── .github/workflows/        CI, PR automatiques, déploiement
+├── .github/workflows/          CI, PR automatiques, déploiement
 └── harmonia-web/
-    ├── index.html            Point d'entrée HTML (SEO, Open Graph, polices)
-    ├── public/               Fichiers statiques servis tels quels (logo, visuels)
-    ├── vite.config.ts
+    ├── index.html              Point d'entrée HTML (SEO, Open Graph, polices)
+    ├── public/                 Fichiers statiques servis tels quels (logo, visuels)
+    ├── vite.config.ts          Vite + Vitest (seuils de couverture)
     ├── eslint.config.js
     └── src/
-        ├── main.tsx          Montage React
-        ├── test/setup.ts     Setup des tests (jest-dom, nettoyage)
-        ├── App.tsx           Routeur par hash, session partagée, modales, boutons fixes
-        ├── index.css         Styles globaux et utilitaires (.sr-only)
-        ├── App.css           Styles partagés (nav, boutons, actions fixes)
-        └── components/
-            ├── Landing.tsx            Page d'accueil
-            ├── ProjectPage.tsx        Page de présentation du projet
-            ├── AccountPage.tsx        Page compte (stats, historique, réglages)
-            ├── AccountForms.tsx       Formulaires profil / e-mail / mot de passe
-            ├── AuthModal.tsx          Modale de connexion / inscription
-            ├── FeedbackModal.tsx      Modale de feedback (Web3Forms)
-            ├── InstallguideModal.tsx  Guide d'installation pas à pas (VST3 / standalone)
-            ├── DownloadButtons.tsx    Boutons de téléchargement (source unique des liens)
-            ├── WavesCanvas.tsx        Fond animé en canvas
-            ├── accountUi.tsx          Petits composants UI partagés (Field, NoticeBox, Avatar)
-            ├── accountApi.ts          Client HTTP de l'API (routes, types, erreurs)
-            ├── accountUtils.ts        Fonctions pures de la page compte (dates, stats, paramètres)
-            ├── useAuth.ts             Session : token et profil persistés en localStorage
-            ├── useAction.ts           Hook pour les actions async (chargement + message)
-            ├── *.test.ts(x)           Tests Vitest
-            └── *.css                  Un fichier de styles par composant
+        ├── main.tsx            Montage React + import des styles globaux
+        ├── app/
+        │   └── App.tsx         Routeur par hash, session, modales, boutons fixes
+        ├── lib/                Code sans React
+        │   ├── api/client.ts   request(), ApiError, gestion de session expirée
+        │   ├── api/account.ts  ROUTES, Profile, auth, profil, avatar, historique
+        │   ├── router.ts       Routes par hash (segments + paramètres)
+        │   ├── errors.ts       Message affiché pour chaque error_code
+        │   ├── preferences.ts  Palette du plugin (copie locale) et info-bulles
+        │   └── paramInfo.ts    Texte d'aide de chaque paramètre de son
+        ├── hooks/              useAction (action async + message), useResource (chargement)
+        ├── ui/                 Composants génériques, sans logique métier
+        │   ├── forms.tsx       Field, NoticeBox, Avatar
+        │   ├── Modal.tsx       Modal (portail) et ConfirmDialog
+        │   ├── States.tsx      Loading, ErrorState, Empty
+        │   ├── Pagination.tsx, SectionHead.tsx, PageFrame.tsx
+        │   ├── Tip.tsx, useTip.tsx   Info-bulle filtrée selon le niveau choisi
+        │   └── WavesCanvas.tsx Fond animé en canvas
+        ├── styles/             CSS globaux, importés une seule fois par main.tsx
+        │   ├── index.css       Variables, reset, utilitaires (.sr-only)
+        │   ├── shell.css       Coque : fond, nav, actions fixes (feedback, e-mail)
+        │   ├── page.css        Cadre des pages intérieures (hm-project, hm-section…)
+        │   ├── modal.css       Modales et champs (hm-modal, hm-input…)
+        │   ├── account-shared.css, ui.css   Styles des composants de ui/
+        ├── features/
+        │   ├── landing/        Accueil, page projet, téléchargements, feedback, guide d'installation
+        │   ├── auth/           AuthModal, useAuth (session en localStorage)
+        │   ├── account/        Page compte (hub) et section History
+        │   ├── settings/       Réglages : formulaires du compte, couleurs, info-bulles
+        │   └── community/      Partie communautaire (F21–F34)
+        │       ├── api.ts, format.ts, session.ts, presetFile.ts (export JSON du plugin)
+        │       ├── CommunityRoutes.tsx, Frame.tsx, NotificationBell.tsx
+        │       ├── components/ StatusSelect, Rating, ParamsTable, PresetRow
+        │       ├── dialogs/    Édition, partage, statut Shared, sauvegarde en preset
+        │       ├── preset/     Page d'un preset, commentaires, versions
+        │       ├── gallery/    Galerie publique
+        │       ├── sections/   Sections du compte : mes presets, partagés, amis
+        │       ├── notifications/  Préférences de notifications
+        │       └── community.css
+        └── test/
+            ├── setup.ts        jest-dom, nettoyage
+            └── community.tsx   Aides de test : mockApi, fixtures, renderAt, renderSection
 ```
 
 ### Flux principaux
@@ -118,35 +182,54 @@ Harmonia-Web/
   `{ token, profile }` dans le `localStorage` (clé `harmonia.session`). Au
   chargement, le profil est rafraîchi via `GET /profile/me`. Si le token est
   refusé (401, 403 ou 404), l'utilisateur est déconnecté.
-- **Appels API** : tout passe par `request()` dans `accountApi.ts`. Cette fonction
-  ajoute le header `Bearer`, gère le JSON et les envois multipart, et transforme
-  les erreurs FastAPI (`detail`, erreurs de validation Pydantic, `error_code`) en
-  `ApiError` lisibles. Si une route du backend change, il suffit de modifier
-  l'objet `ROUTES`.
+- **Appels API** : tout passe par `request()` dans `lib/api/client.ts`. Cette
+  fonction ajoute le header `Bearer`, gère le JSON et les envois multipart, et
+  transforme les erreurs FastAPI (`detail`, erreurs de validation Pydantic,
+  `error_code`) en `ApiError` lisibles. Les routes du compte sont dans l'objet
+  `ROUTES` de `lib/api/account.ts`, celles de la communauté dans
+  `features/community/api.ts`.
 - **Téléchargements** : les liens sont définis uniquement dans
-  `DownloadButtons.tsx` (`/downloads/Harmonia.vst3.zip`,
+  `features/landing/DownloadButtons.tsx` (`/downloads/Harmonia.vst3.zip`,
   `/downloads/Harmonia.exe.zip`). Les archives ne sont pas dans le dépôt : elles
   sont hébergées sur le VPS.
 
 ### Conventions
 
-- Composants et pages en `PascalCase.tsx`, hooks en `useXxx.ts`.
-- CSS classique, avec un préfixe par zone : `harmonia-` (global), `hm-` (pages et
-  modales), `am-` (UI du compte), `ac-` (page compte), `igm-` (guide d'installation).
+- Un dossier par fonctionnalité ; un fichier n'est dans `lib/`, `hooks/` ou
+  `ui/` que s'il sert à plusieurs features.
+- Composants et pages en `PascalCase.tsx`, hooks en `useXxx.ts`, tests à côté
+  du code (`*.test.ts(x)`).
+- CSS : les styles globaux sont dans `styles/` (importés par `main.tsx`) ;
+  chaque feature importe seulement son propre fichier CSS. Préfixes :
+  `harmonia-` (coque), `hm-` (pages et modales), `am-` / `ac-` (compte),
+  `cm-` (communauté), `st-` (réglages), `igm-` (guide d'installation).
+- **Responsive** : chaque page doit tenir sans scroll horizontal à 320 px.
+  Points de rupture utilisés : 900 px (réglages en une colonne) et 720 px
+  (navigations en bandeau défilant, boutons fixes compacts).
 - Prettier : pas de point-virgule, guillemets simples, virgules finales.
 
 ## Tests
 
 Les tests utilisent **Vitest**, **jsdom** et **Testing Library**. Ils sont placés
-à côté du code (`*.test.ts` / `*.test.tsx`) ; la configuration est dans
-`vite.config.ts` et le setup dans `src/test/setup.ts`.
+à côté du code ; la configuration est dans `vite.config.ts`, le setup dans
+`src/test/setup.ts` et les aides communes (faux backend `mockApi`, fixtures,
+rendu d'une page ou d'une section) dans `src/test/community.tsx`.
 
-| Fichier                | Ce qui est testé                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| `accountUtils.test.ts` | Dates (UTC, relatif), statistiques, parsing et formatage des paramètres                  |
-| `accountApi.test.ts`   | Client HTTP : token, formats d'erreur FastAPI, réseau, multipart                         |
-| `hooks.test.ts`        | `useAction` (verrou anti double clic) et `useAuth` (session, expiration)                 |
-| `ui.test.tsx`          | Formulaires feedback et connexion, boutons de téléchargement, copie de l'e-mail, routing |
+| Fichier                                         | Ce qui est testé                                                  |
+| ----------------------------------------------- | ----------------------------------------------------------------- |
+| `lib/router.test.ts`, `lib/errors.test.ts`      | Routes par hash, messages par `error_code`                        |
+| `lib/api/account.test.ts`                       | Client HTTP : token, formats d'erreur FastAPI, réseau, multipart  |
+| `hooks/useAction.test.ts`                       | Verrou anti double clic, messages                                 |
+| `app/App.test.tsx`                              | Copie de l'e-mail, routing                                        |
+| `features/landing/landing.test.tsx`             | Feedback, téléchargements, guide d'installation                   |
+| `features/auth/*.test.ts(x)`                    | Connexion / inscription, session et expiration                    |
+| `features/account/*.test.ts(x)`                 | Dates, statistiques, historique et sauvegarde en preset           |
+| `features/settings/*.test.tsx`                  | Formulaires profil / e-mail / mot de passe, couleurs, info-bulles |
+| `features/community/logic.test.ts`              | Notifications, client API communauté                              |
+| `features/community/presetFile.test.ts`         | Export JSON au format du plugin                                   |
+| `features/community/preset/PresetPage.test.tsx` | Page preset : statut, partage, notes, commentaires, versions      |
+| `features/community/sections/sections.test.tsx` | Mes presets, partagés avec moi, amis                              |
+| `features/community/**/` (autres)               | Galerie, cloche, préférences de notifications                     |
 
 Les appels réseau sont mockés (`vi.stubGlobal('fetch', …)`) : aucun test ne
 touche à l'API ni à Web3Forms. Un seuil minimal de couverture est défini dans

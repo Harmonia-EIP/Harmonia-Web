@@ -1,0 +1,410 @@
+/* Guide d'installation : même cadre que les autres modales du site
+   (FeedbackModal) et même couleur d'accent (--hm-accent-rgb). */
+
+.igm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 3, 7, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: igm-fade 0.25s ease;
+}
+
+.igm-modal {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 40px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 1px solid rgb(var(--hm-accent-rgb) / 0.22);
+  background: linear-gradient(
+    180deg,
+    rgba(14, 18, 32, 0.98) 0%,
+    rgba(8, 10, 18, 0.98) 100%
+  );
+  box-shadow:
+    0 0 80px rgb(var(--hm-accent-2-rgb) / 0.18),
+    0 40px 80px -24px rgba(0, 0, 0, 0.8);
+  color: var(--hm-ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+  animation: igm-pop 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.igm-modal * {
+  box-sizing: border-box;
+}
+
+/* ── En-tête ─────────────────────────────────────────────── */
+.igm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 30px 30px 0;
+}
+
+.igm-eyebrow {
+  margin: 0 0 10px;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--hm-blue);
+}
+
+.igm-title {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.igm-sub {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  font-weight: 300;
+  color: rgba(233, 236, 243, 0.62);
+}
+
+.igm-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--hm-ink-dim);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.igm-close:hover {
+  color: var(--hm-ink);
+  border-color: rgb(var(--hm-accent-rgb) / 0.5);
+  background: rgb(var(--hm-accent-rgb) / 0.1);
+}
+
+/* ── Onglets (comme les onglets du site) ─────────────────── */
+.igm-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 20px 30px 0;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--hm-line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.igm-tab {
+  flex: 1;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hm-ink-dim);
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.igm-tab:hover {
+  color: var(--hm-ink);
+}
+
+.igm-tab[aria-selected='true'] {
+  color: #eaf3ff;
+  border-color: rgb(var(--hm-accent-rgb) / 0.45);
+  background: rgb(var(--hm-accent-rgb) / 0.14);
+}
+
+/* ── Carrousel : le viewport coupe, la piste glisse en translateX ── */
+.igm-viewport {
+  margin-top: 20px;
+  padding: 2px 10% 4px;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.igm-viewport.igm-dragging {
+  cursor: grabbing;
+}
+
+.igm-track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.3, 1);
+  will-change: transform;
+}
+
+.igm-viewport.igm-dragging .igm-track {
+  transition: none;
+}
+
+.igm-card {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: rgba(5, 7, 13, 0.45);
+  opacity: 0.4;
+  transform: scale(0.97);
+  transition:
+    opacity 0.25s,
+    transform 0.25s,
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.igm-card[data-active='true'] {
+  opacity: 1;
+  transform: none;
+  border-color: rgb(var(--hm-accent-rgb) / 0.45);
+  box-shadow: 0 0 28px rgb(var(--hm-accent-rgb) / 0.12);
+}
+
+.igm-count {
+  margin: 0 0 10px;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hm-blue);
+}
+
+.igm-card h3 {
+  margin: 0 0 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.igm-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  font-weight: 300;
+  color: rgba(233, 236, 243, 0.72);
+}
+
+.igm-rows {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.igm-rows li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 12.5px;
+}
+
+.igm-rows b {
+  font-weight: 500;
+  color: var(--hm-ink);
+}
+
+.igm-rows code {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--hm-ink);
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.igm-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--hm-blue);
+  border-radius: 0 10px 10px 0;
+  background: rgb(var(--hm-accent-rgb) / 0.08);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(233, 236, 243, 0.82);
+}
+
+/* ── Pied : précédent, points, suivant ───────────────────── */
+.igm-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 30px 26px;
+}
+
+.igm-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.igm-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--hm-ink-dim);
+  opacity: 0.4;
+  cursor: pointer;
+  transition:
+    width 0.25s,
+    opacity 0.25s,
+    background 0.25s;
+}
+
+.igm-dot[aria-current='true'] {
+  width: 22px;
+  background: var(--hm-blue);
+  opacity: 1;
+}
+
+.igm-btn {
+  min-width: 104px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--hm-ink);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.3s ease,
+    opacity 0.2s ease;
+}
+
+.igm-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.igm-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.igm-btn--primary {
+  border-color: rgb(var(--hm-accent-rgb) / 0.55);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hm-accent-rgb) / 0.22) 0%,
+    rgb(var(--hm-accent-2-rgb) / 0.1) 100%
+  );
+  color: #eaf3ff;
+}
+
+.igm-btn--primary:hover:not(:disabled) {
+  border-color: rgb(var(--hm-accent-rgb) / 0.75);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hm-accent-rgb) / 0.34) 0%,
+    rgb(var(--hm-accent-2-rgb) / 0.18) 100%
+  );
+  box-shadow: 0 0 32px rgb(var(--hm-accent-rgb) / 0.32);
+}
+
+.igm-close:focus-visible,
+.igm-tab:focus-visible,
+.igm-btn:focus-visible,
+.igm-dot:focus-visible {
+  outline: 2px solid var(--hm-blue);
+  outline-offset: 2px;
+}
+
+@keyframes igm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes igm-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (max-width: 480px) {
+  .igm-head {
+    padding: 24px 20px 0;
+  }
+
+  .igm-tabs {
+    margin-inline: 20px;
+  }
+
+  .igm-foot {
+    padding: 16px 20px 22px;
+  }
+
+  .igm-rows li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .igm-card {
+    padding: 16px;
+  }
+
+  .igm-viewport {
+    padding-inline: 8%;
+  }
+
+  .igm-btn {
+    min-width: 0;
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .igm-overlay,
+  .igm-modal {
+    animation: none;
+  }
+
+  .igm-track,
+  .igm-card,
+  .igm-dot {
+    transition: none;
+  }
+}
