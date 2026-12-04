@@ -348,8 +348,8 @@ function ColourSettings({ session }: { session: Session }) {
 /** Couleurs proposées en un clic (celles du plugin, puis quelques autres). */
 const SUGGESTED = [
   '#00D4FF',
-  '#7B8CFF',
-  '#9AA5B8',
+  '#B884FF',
+  '#D4D8DE',
   '#22E58A',
   '#FFC53D',
   '#FF7A45',
