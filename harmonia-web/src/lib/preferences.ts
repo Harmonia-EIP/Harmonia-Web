@@ -31,7 +31,7 @@ export type Prefs = {
 
 const STORAGE_KEY = 'harmonia.prefs'
 /** Palette d'un compte qui ne l'a jamais modifiée (identique au backend) */
-export const DEFAULT_PALETTE = ['#00D4FF', '#7B8CFF', '#9AA5B8']
+export const DEFAULT_PALETTE = ['#00D4FF', '#B884FF', '#D4D8DE']
 
 const DEFAULTS: Prefs = { tooltips: 'all', palette: null, active: 1 }
 const HEX = /^#[0-9a-f]{6}$/i
