@@ -6,7 +6,7 @@ import Frame, { PageHead } from '../Frame'
 import { useCommunity } from '../session'
 import { Empty, ErrorState, Loading } from '../../../ui/States'
 import { Pagination } from '../../../ui/Pagination'
-import { PresetRow } from '../components/PresetRow'
+import { Cassette } from './Cassette'
 import { useResource } from '../../../hooks/useResource'
 import '../community.css'
 
@@ -73,7 +73,7 @@ export default function GalleryPage() {
   }
 
   return (
-    <Frame active="gallery">
+    <Frame active="gallery" background="black">
       <PageHead
         title="Gallery"
         lead="Presets published by the Harmonia community. Open one to see its parameters, comments and versions."
@@ -137,9 +137,9 @@ export default function GalleryPage() {
           <p className="cm-count">
             {res.data.total} preset{res.data.total === 1 ? '' : 's'}
           </p>
-          <div className="cm-list">
+          <div className="cs-grid">
             {res.data.items.map((p) => (
-              <PresetRow key={p.id} preset={p} />
+              <Cassette key={p.id} preset={p} />
             ))}
           </div>
           <Pagination

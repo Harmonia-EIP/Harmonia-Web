@@ -1,5 +1,19 @@
-CHANGELOG.md 📜 - 03/12/2026
+CHANGELOG.md 📜 - 04/12/2026
 All notable changes to the Harmonia website will be documented in this file.
+
+[2.1.0] - Cassettes
+Added
+Gallery as cassettes: each preset gets its own colour, its name and first tag on the label, and a wave drawn from its parameters (oscillators, mix, filter, drive, volume envelope, tremolo, FM for DX7); the reels spin on hover. Parameters are read from the public preset page when the cassette comes into view, then kept for the session.
+The plugin picture on the home page flips over to show the user guide (VST3 / Standalone), with a link to the full step-by-step guide; it floats gently and tilts toward the mouse.
+"Back" button on every page: returns to the previous page (filters, tabs and sections don't count), or to the home page when the page was opened directly.
+Changed
+Home: "Gallery" button with a disk icon instead of "Community"; the round buttons are larger, keep their size on hover (name in a bubble below) and their icons animate (the wave is redrawn, the book opens, the profile nods).
+Home and project texts: 48 parameters, several AI models to choose from, still evolving; formats are VST3 and Standalone (AU / CLAP removed); version badges.
+Gallery background: the usual animated waves, on black.
+Removed
+"User guide" buttons in the home bar: the guide is on the back of the plugin picture.
+Tests
+Wave drawing, gallery cassettes, flipping guide and back navigation; the history test waits longer for the first render of the whole app.
 
 [2.0.0] - Community
 Added

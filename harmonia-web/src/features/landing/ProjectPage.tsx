@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   ArrowUpRight,
   Activity,
   BarChart3,
@@ -16,6 +15,7 @@ import {
   MessageSquare,
 } from 'lucide-react'
 import WavesCanvas from '../../ui/WavesCanvas'
+import { BackButton } from '../../ui/PageFrame'
 import DownloadButtons from './DownloadButtons'
 import './ProjectPage.css'
 
@@ -66,11 +66,12 @@ const COMPONENTS = [
     icon: Brain,
     tag: 'Harmonia AI',
     title: 'The Intelligence',
-    text: 'A Python machine-learning pipeline that turns a text description into VST parameter presets. From dataset preparation to training, generation and serving.',
+    text: 'A Python machine-learning pipeline that turns a text description into synthesizer presets, with several models to choose from. From dataset preparation to training, generation and serving.',
     points: [
-      'Text → preset generation (20 parameters in v1)',
+      'Text → preset generation over 48 parameters',
+      'Several AI models, picked in the plugin',
       'Dataset preparation & model training scripts',
-      'Inference server exposing the model via an API',
+      'Inference server exposing the models via an API',
       'JSON presets consumable by the plugin',
     ],
   },
@@ -107,12 +108,12 @@ const FEATURES = [
     icon: Wand2,
     title: 'AI generation',
     items: [
-      'Text-to-preset model',
-      '20-parameter space (v1)',
+      'Several text-to-preset models',
+      '48-parameter space',
       'Trained on a curated dataset',
       'Editable JSON output',
       'Inference server / API',
-      'Expanding parameter coverage',
+      'Models still evolving',
     ],
   },
   {
@@ -172,14 +173,7 @@ export default function ProjectPage({ onNavigateHome, onOpenFeedback }: Props) {
       <div className="hm-project-shell">
         {/* ── NAV ───────────────────────────────── */}
         <nav className="harmonia-nav hm-project-nav">
-          <button
-            type="button"
-            className="hm-back-btn"
-            onClick={onNavigateHome}
-          >
-            <ArrowLeft size={15} strokeWidth={2} />
-            Back to home
-          </button>
+          <BackButton fallback={onNavigateHome} />
           <div className="harmonia-brand">
             <span className="harmonia-brand-dot" aria-hidden="true" />
             <span>Harmonia / Audio</span>
@@ -196,11 +190,11 @@ export default function ProjectPage({ onNavigateHome, onOpenFeedback }: Props) {
           </h1>
           <p className="hm-project-lead">
             Harmonia is an end-to-end system that turns human language into
-            synthesizer sound. Describe what you want to hear, and an AI model
-            designs a playable preset for a purpose-built synthesizer. It brings
-            together three pieces — a JUCE audio plugin, a machine-learning
-            engine, and a backend — into a single creative tool for music
-            producers and sound designers.
+            synthesizer sound. Describe what you want to hear, and the AI model
+            of your choice designs a playable preset for a purpose-built
+            synthesizer. It brings together three pieces — a JUCE audio plugin,
+            a machine-learning engine, and a backend — into a single creative
+            tool for music producers and sound designers.
           </p>
         </header>
 
@@ -391,7 +385,7 @@ export default function ProjectPage({ onNavigateHome, onOpenFeedback }: Props) {
 
         <footer className="hm-project-footer">
           <span>Harmonia — Epitech Innovation Project</span>
-          <span className="harmonia-version-badge">V0.1 BETA</span>
+          <span className="harmonia-version-badge">V2.1 BETA</span>
         </footer>
       </div>
     </div>

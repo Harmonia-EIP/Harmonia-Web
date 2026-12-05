@@ -50,6 +50,90 @@ export function navigate(to: string) {
   window.location.hash = to.startsWith('#') ? to.slice(1) : to
 }
 
+/* ─── Retour à la page précédente ──────────────────────────
+   Chaque entrée d'historique du site reçoit sa position (`hmDepth`) dans
+   history.state, et on garde le chemin (sans ?query) de chaque position.
+   « Retour » remonte à la dernière page différente : les filtres, onglets et
+   sections (?tab=, ?section=, ?q=) ne comptent pas comme des pages. */
+
+const TRAIL_KEY = 'hm-trail'
+let depth = 0
+let trail: string[] = []
+let replacing = false
+
+const pathOf = (hash: string) => hash.replace(/^#\/?/, '').split('?')[0]
+
+function readDepth(): number | null {
+  const d = (window.history.state as { hmDepth?: unknown } | null)?.hmDepth
+  return typeof d === 'number' ? d : null
+}
+
+function mark(d: number) {
+  depth = d
+  trail = trail.slice(0, d)
+  trail[d] = pathOf(window.location.hash)
+  window.history.replaceState(
+    { ...(window.history.state as object | null), hmDepth: d },
+    '',
+  )
+  try {
+    sessionStorage.setItem(TRAIL_KEY, JSON.stringify(trail))
+  } catch {
+    /* stockage indisponible : le retour marche quand même dans l'onglet */
+  }
+}
+
+function onHashChange() {
+  const known = readDepth()
+  if (replacing) {
+    replacing = false
+    mark(depth) // même position, autre adresse
+  } else if (known === null) {
+    mark(depth + 1) // nouvelle entrée
+  } else {
+    depth = known // retour / avance du navigateur
+    trail[depth] = pathOf(window.location.hash)
+  }
+}
+
+/** À appeler une fois au démarrage (main.tsx). Idempotent. */
+let started = false
+export function startHistory() {
+  if (started) return
+  started = true
+  try {
+    trail = JSON.parse(sessionStorage.getItem(TRAIL_KEY) ?? '[]') as string[]
+  } catch {
+    trail = []
+  }
+  const known = readDepth()
+  if (known === null) mark(0)
+  else {
+    depth = known
+    trail[depth] = pathOf(window.location.hash)
+  }
+  window.addEventListener('hashchange', onHashChange)
+}
+
+/** Remplace l'adresse sans créer d'entrée (redirections). */
+export function replaceHash(to: string) {
+  replacing = true
+  window.location.replace(to.startsWith('#') ? to : `#${to}`)
+}
+
+/** Page précédente du site (autre chemin), sinon `fallback` (adresse ou action). */
+export function goBack(fallback: string | (() => void)) {
+  const here = pathOf(window.location.hash)
+  for (let i = depth - 1; i >= 0; i--) {
+    if (trail[i] !== undefined && trail[i] !== here) {
+      window.history.go(i - depth)
+      return
+    }
+  }
+  if (typeof fallback === 'string') navigate(fallback)
+  else fallback()
+}
+
 export const routes = {
   home: '#/',
   project: '#/project',

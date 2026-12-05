@@ -117,7 +117,7 @@ export default function SettingsPage({
 
   if (!session) {
     return (
-      <PageFrame onBack={onNavigateAccount} backLabel="Back to account">
+      <PageFrame onBack={onNavigateAccount}>
         <section className="ac-gate">
           <h1 className="hm-project-title">Settings</h1>
           <p className="hm-project-lead">
@@ -137,7 +137,7 @@ export default function SettingsPage({
   }
 
   return (
-    <PageFrame onBack={onNavigateAccount} backLabel="Back to account">
+    <PageFrame onBack={onNavigateAccount}>
       <header className="st-head">
         <h1 className="hm-project-title">Settings</h1>
         <p className="hm-project-lead">
