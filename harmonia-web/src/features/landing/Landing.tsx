@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { BookOpen, FileText, User, Users } from 'lucide-react'
+import { BookOpen, User } from 'lucide-react'
+import PresetDiskIcon from '../../ui/PresetDiskIcon'
 import WavesCanvas from '../../ui/WavesCanvas'
 import DownloadButtons from './DownloadButtons'
 import InstallGuideModal from './InstallGuideModal'
+import PluginCard from './PluginCard'
+import type { Tab } from './guideContent'
 import type { Profile } from '../../lib/api/account'
 import './Landing.css'
 
@@ -22,7 +25,8 @@ export default function Landing({
   profile,
   onAccountClick,
 }: Props) {
-  const [guideOpen, setGuideOpen] = useState(false)
+  // Guide complet ouvert depuis le dos de l'image (null : fermé)
+  const [guideTab, setGuideTab] = useState<Tab | null>(null)
 
   const accountLabel = profile ? profile.username : 'Sign in'
   const accountIcon = profile?.avatar_url ? (
@@ -57,16 +61,19 @@ export default function Landing({
           </div>
 
           <div className="harmonia-nav-meta harmonia-nav-meta--desktop">
-            <a className="harmonia-nav-discover" href="#/gallery">
-              <Users size={14} strokeWidth={2} />
+            <a
+              className="harmonia-nav-discover hm-nav-gallery"
+              href="#/gallery"
+            >
+              <PresetDiskIcon size={14} strokeWidth={2} />
               <span className="harmonia-expand-label">
-                <span>Community</span>
+                <span>Gallery</span>
               </span>
             </a>
 
             <button
               type="button"
-              className="harmonia-nav-discover"
+              className="harmonia-nav-discover hm-nav-project"
               onClick={onNavigateProject}
             >
               <BookOpen size={14} strokeWidth={2} />
@@ -77,19 +84,7 @@ export default function Landing({
 
             <button
               type="button"
-              className="harmonia-guide-btn"
-              onClick={() => setGuideOpen(true)}
-              aria-label="User guide"
-            >
-              <FileText size={18} strokeWidth={2} />
-              <span className="harmonia-expand-label">
-                <span>User guide</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="harmonia-guide-btn"
+              className="harmonia-guide-btn hm-nav-account"
               onClick={onAccountClick}
               aria-label={profile ? 'My account' : 'Sign in'}
             >
@@ -114,24 +109,23 @@ export default function Landing({
           <h1 className="harmonia-title">Harmonia.</h1>
 
           <p className="harmonia-description">
-            Harmonia is an experimental AI system that generates synthesizer
-            presets from simple text descriptions, turning human intent into
-            sound. This is a first version (v1), still actively in development,
-            currently based on a limited set of 20 parameters. While it already
-            produces fully audible results, quality and consistency are still
-            evolving and will improve as the system and parameter space expand
-            over time.
+            Harmonia is an AI system that generates synthesizer presets from
+            simple text descriptions, turning human intent into sound. Describe
+            a sound, pick one of several AI models, and get a playable preset
+            across 48 synth parameters, then refine it, save it and share it
+            with the community. The project is still evolving: models, quality
+            and consistency keep improving with every release.
           </p>
 
           <div className="harmonia-stats">
             <div className="harmonia-stat">
-              <span className="harmonia-stat-value">20</span>
+              <span className="harmonia-stat-value">48</span>
               <span className="harmonia-stat-label">Parameters</span>
             </div>
             <div className="harmonia-stat-divider" />
             <div className="harmonia-stat">
               <span className="harmonia-stat-value">VST3</span>
-              <span className="harmonia-stat-label">AU · CLAP</span>
+              <span className="harmonia-stat-label">+ Standalone</span>
             </div>
           </div>
 
@@ -143,10 +137,10 @@ export default function Landing({
             <a
               className="harmonia-guide-btn"
               href="#/gallery"
-              aria-label="Community gallery"
+              aria-label="Gallery"
             >
-              <Users size={18} strokeWidth={2} />
-              <span className="harmonia-expand-label">Community</span>
+              <PresetDiskIcon size={18} strokeWidth={2} />
+              <span className="harmonia-expand-label">Gallery</span>
             </a>
 
             <button
@@ -156,16 +150,6 @@ export default function Landing({
             >
               <BookOpen size={16} strokeWidth={2} />
               <span>Discover the project</span>
-            </button>
-
-            <button
-              type="button"
-              className="harmonia-guide-btn"
-              onClick={() => setGuideOpen(true)}
-              aria-label="User guide"
-            >
-              <FileText size={18} strokeWidth={2} />
-              <span className="harmonia-expand-label">User guide</span>
             </button>
 
             <button
@@ -181,22 +165,23 @@ export default function Landing({
 
           <div className="harmonia-warning">
             <span className="harmonia-warning-icon">⚠</span>
-            V0.1 Beta · Experimental version — Results are still evolving
+            V2.1 Beta · Still evolving — models and results keep improving
           </div>
         </section>
 
-        <div className="harmonia-synth-preview">
-          <img
-            src="/harmonia-v1-visual.png"
-            alt="Harmonia synthesizer interface"
-          />
-        </div>
+        {/* Image du plugin : se retourne sur le guide d'installation */}
+        <PluginCard onOpenGuide={setGuideTab} />
 
         {/* Espace en bas pour pouvoir scroller plus haut : ajuste la hauteur */}
         <div style={{ height: 70, flexShrink: 0 }} aria-hidden="true" />
       </div>
 
-      <InstallGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <InstallGuideModal
+        key={guideTab ?? 'closed'}
+        open={guideTab !== null}
+        defaultTab={guideTab ?? undefined}
+        onClose={() => setGuideTab(null)}
+      />
     </div>
   )
 }

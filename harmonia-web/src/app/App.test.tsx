@@ -49,7 +49,7 @@ describe('App', () => {
     ).toBeInTheDocument()
 
     go('#/project')
-    await screen.findByRole('button', { name: /back to home/i })
+    await screen.findByRole('button', { name: /^back$/i })
     expect(
       screen.getByRole('button', { name: /copy contact email/i }),
     ).toBeInTheDocument()
@@ -73,7 +73,7 @@ describe('App', () => {
     window.location.hash = '#/project'
     window.dispatchEvent(new HashChangeEvent('hashchange'))
     expect(
-      await screen.findByRole('button', { name: /back to home/i }),
+      await screen.findByRole('button', { name: /^back$/i }),
     ).toBeInTheDocument()
     window.location.hash = ''
   })

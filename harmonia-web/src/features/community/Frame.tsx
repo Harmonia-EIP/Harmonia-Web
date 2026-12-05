@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, User } from 'lucide-react'
+import { User } from 'lucide-react'
 import WavesCanvas from '../../ui/WavesCanvas'
+import { BackButton } from '../../ui/PageFrame'
 import { routes } from '../../lib/router'
 import NotificationBell from './NotificationBell'
 import { useCommunity } from './session'
@@ -25,25 +26,27 @@ const LINKS: {
 /** Cadre commun des pages communautaires : fond, navigation, pied de page. */
 export default function Frame({
   active,
+  background = 'waves',
   children,
 }: {
   active: NavKey
+  /** Fond : ondes animées sur bleu nuit (par défaut) ou sur noir (galerie) */
+  background?: 'waves' | 'black'
   children: ReactNode
 }) {
   const { me, requestSignIn } = useCommunity()
 
   return (
-    <div className="harmonia-root hm-project cm-page">
+    <div
+      className={`harmonia-root hm-project cm-page${background === 'black' ? ' cm-page--black' : ''}`}
+    >
       <WavesCanvas />
       <div className="harmonia-grain" aria-hidden="true" />
       <div className="harmonia-vignette" aria-hidden="true" />
 
       <div className="hm-project-shell">
         <nav className="harmonia-nav hm-project-nav cm-nav" aria-label="Main">
-          <a className="hm-back-btn" href={routes.home}>
-            <ArrowLeft size={15} strokeWidth={2} />
-            Home
-          </a>
+          <BackButton fallback={routes.home} />
 
           <ul className="cm-nav-links">
             {LINKS.filter((l) => !l.auth || me).map((l) => (
@@ -89,7 +92,7 @@ export default function Frame({
 
         <footer className="hm-project-footer">
           <span>Harmonia — Epitech Innovation Project</span>
-          <span className="harmonia-version-badge">V0.1 BETA</span>
+          <span className="harmonia-version-badge">V2.1 BETA</span>
         </footer>
       </div>
     </div>

@@ -10,6 +10,10 @@ import './styles/modal.css'
 import './styles/account-shared.css'
 import './styles/ui.css'
 import App from './app/App.tsx'
+import { startHistory } from './lib/router'
+
+// Suit les pages visitées pour les boutons « Back »
+startHistory()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
