@@ -9,7 +9,7 @@ import InstallGuideModal from './InstallGuideModal'
 vi.mock('../../ui/WavesCanvas', () => ({ default: () => null }))
 
 describe('DownloadButtons', () => {
-  it('links to one installer per system and to the instruments', () => {
+  it('links to one installer per system and to the sound library', () => {
     render(<DownloadButtons />)
     expect(
       screen.getByRole('link', { name: /download for windows/i }),
@@ -18,12 +18,12 @@ describe('DownloadButtons', () => {
       screen.getByRole('link', { name: /download for macos/i }),
     ).toHaveAttribute('href', '/downloads/HarmoniaSetup.pkg')
     // Le nom du zip devient celui du dossier que le plugin cherche
-    const instruments = screen.getByRole('link', { name: /instruments/i })
-    expect(instruments).toHaveAttribute(
+    const library = screen.getByRole('link', { name: /sound library/i })
+    expect(library).toHaveAttribute(
       'href',
       '/downloads/HarmoniaSamples-1.0.0.zip',
     )
-    expect(instruments).toHaveAttribute('download', 'Harmonia Samples.zip')
+    expect(library).toHaveAttribute('download', 'Harmonia Samples.zip')
   })
 })
 

@@ -18,11 +18,11 @@ export type Guide = {
 }
 
 const INTRO =
-  'One installer for the VST3 plugin and the standalone app, plus the recorded instruments.'
+  'One installer for the VST3 plugin and the standalone app, plus the sound library.'
 
-const instruments = (folder: string): Step => ({
-  title: 'Add the real instruments',
-  text: 'Click “Download the real instruments” (once, 2.9 GB), extract the .zip, and put the “Harmonia Samples” folder in your Music folder. The plugin and the app both find it there.',
+const library = (folder: string): Step => ({
+  title: 'Add the sound library',
+  text: 'Click “Download the sound library” (once, 2.9 GB), extract the .zip, and put the “Harmonia Samples” folder in your Music folder. The plugin and the app both find it there.',
   rows: [
     ['Folder', folder],
     [
@@ -45,7 +45,7 @@ const open = (app: string): Step => ({
 })
 
 const NOTE =
-  'Harmonia works without the instruments, but the Harmonia V4 presets that use one play without it. An older HarmoniaPlugin.vst3 in your VST3 folder? Delete it: it has the same identifier.'
+  'Harmonia works without the sound library, but some Harmonia V4 presets will not sound complete. An older HarmoniaPlugin.vst3 in your VST3 folder? Delete it: it has the same identifier.'
 
 export const GUIDES: Record<Tab, Guide> = {
   windows: {
@@ -57,7 +57,7 @@ export const GUIDES: Record<Tab, Guide> = {
         text: 'Click “Download for Windows” at the top of the page, then open HarmoniaSetup.exe. If Windows shows “Windows protected your PC”:',
         rows: [['SmartScreen', 'More info > Run anyway']],
       },
-      instruments('C:\\Users\\<you>\\Music\\Harmonia Samples'),
+      library('C:\\Users\\<you>\\Music\\Harmonia Samples'),
       open('Start menu > Harmonia'),
     ],
     note: NOTE,
@@ -77,7 +77,7 @@ export const GUIDES: Record<Tab, Guide> = {
           ['System Settings', 'Privacy & Security > scroll down > Open Anyway'],
         ],
       },
-      instruments('/Users/<you>/Music/Harmonia Samples'),
+      library('/Users/<you>/Music/Harmonia Samples'),
       open('Applications > Harmonia'),
     ],
     note: NOTE,

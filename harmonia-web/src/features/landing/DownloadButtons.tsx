@@ -1,4 +1,4 @@
-import { Apple, ArrowUpRight, Piano } from 'lucide-react'
+import { Apple, ArrowUpRight, Library } from 'lucide-react'
 import { DOWNLOADS } from './downloads'
 
 function WindowsLogoIcon({ size = 16 }: { size?: number }) {
@@ -21,7 +21,7 @@ function WindowsLogoIcon({ size = 16 }: { size?: number }) {
 /**
  * Boutons de téléchargement (à placer dans un conteneur flex ou grid) : un
  * installateur par système, qui pose le plugin VST3 et l'app standalone dans la
- * même version, et les instruments enregistrés, communs aux deux systèmes.
+ * même version, et la bibliothèque de sons, commune aux deux systèmes.
  */
 export default function DownloadButtons() {
   return (
@@ -49,12 +49,12 @@ export default function DownloadButtons() {
       </a>
 
       <a
-        href={DOWNLOADS.instruments}
-        className="harmonia-btn-ghost harmonia-btn-instruments"
+        href={DOWNLOADS.library}
+        className="harmonia-btn-ghost harmonia-btn-library"
         download="Harmonia Samples.zip"
       >
-        <Piano size={16} strokeWidth={2} />
-        <span>Download the real instruments (2.9 GB)</span>
+        <Library size={16} strokeWidth={2} />
+        <span>Download the sound library (2.9 GB)</span>
       </a>
     </>
   )

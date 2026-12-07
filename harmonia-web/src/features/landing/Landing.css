@@ -218,7 +218,7 @@
   }
 }
 
-/* Variante à 3 boutons (Windows, macOS, puis les instruments sur toute la
+/* Variante à 3 boutons (Windows, macOS, puis la bibliothèque de sons sur toute la
    ligne) : contrainte à la largeur du visuel du synthé, 2 colonnes égales
    (desktop uniquement — le mobile a déjà sa propre mise en page plus bas).
    Le JSX utilise --triple, on garde --double pour compatibilité. */
@@ -251,7 +251,7 @@
     white-space: nowrap;
   }
 
-  .harmonia-cta-row--triple .harmonia-btn-instruments {
+  .harmonia-cta-row--triple .harmonia-btn-library {
     grid-column: 1 / -1;
     justify-content: center;
   }
@@ -563,8 +563,8 @@
     gap: 10px;
   }
 
-  /* Les deux systèmes côte à côte, les instruments dessous */
-  .harmonia-cta-row .harmonia-btn-instruments {
+  /* Les deux systèmes côte à côte, la bibliothèque de sons dessous */
+  .harmonia-cta-row .harmonia-btn-library {
     flex: 1 0 100%;
   }
 
