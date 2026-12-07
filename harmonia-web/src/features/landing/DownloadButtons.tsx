@@ -1,10 +1,5 @@
-import { ArrowUpRight, Download } from 'lucide-react'
-
-/** Liens de téléchargement : source unique pour la landing et la page projet. */
-const DOWNLOADS = {
-  plugin: '/downloads/Harmonia.vst3.zip',
-  standalone: '/downloads/Harmonia.exe.zip',
-} as const
+import { Apple, ArrowUpRight } from 'lucide-react'
+import { DOWNLOADS } from './downloads'
 
 function WindowsLogoIcon({ size = 16 }: { size?: number }) {
   return (
@@ -23,14 +18,18 @@ function WindowsLogoIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-/** Boutons "Download the plugin" + "Download standalone" (à placer dans un conteneur flex). */
+/**
+ * Boutons de téléchargement (à placer dans un conteneur flex ou grid) : un
+ * installateur par système, qui pose le plugin VST3, l'app standalone et la
+ * bibliothèque de sons, dans la même version.
+ */
 export default function DownloadButtons() {
   return (
     <>
-      <a href={DOWNLOADS.plugin} className="harmonia-btn" download>
+      <a href={DOWNLOADS.windows} className="harmonia-btn" download>
         <span className="harmonia-btn-glow" aria-hidden="true" />
-        <Download size={16} strokeWidth={2} />
-        <span>Download the plugin</span>
+        <WindowsLogoIcon size={16} />
+        <span>Download for Windows</span>
         <ArrowUpRight
           size={16}
           strokeWidth={2}
@@ -38,20 +37,20 @@ export default function DownloadButtons() {
         />
       </a>
 
-      <a
-        href={DOWNLOADS.standalone}
-        className="harmonia-btn harmonia-btn--standalone"
-        download
-      >
+      <a href={DOWNLOADS.macos} className="harmonia-btn" download>
         <span className="harmonia-btn-glow" aria-hidden="true" />
-        <WindowsLogoIcon size={16} />
-        <span>Download standalone</span>
+        <Apple size={16} strokeWidth={2} />
+        <span>Download for macOS</span>
         <ArrowUpRight
           size={16}
           strokeWidth={2}
           className="harmonia-btn-arrow"
         />
       </a>
+
+      <p className="harmonia-download-note">
+        VST3 plugin, standalone app and sound library · about 1.3 GB
+      </p>
     </>
   )
 }

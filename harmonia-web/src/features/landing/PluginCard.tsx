@@ -1,10 +1,11 @@
 import { useRef, useState, type PointerEvent } from 'react'
 import { BookOpen, Maximize2, RotateCcw } from 'lucide-react'
+import { detectOs } from '../../lib/platform'
 import { GUIDES, type Tab } from './guideContent'
 
 /**
  * Image du plugin sur l'accueil. Un clic la retourne : au dos, le guide
- * d'installation en bref (VST3 / Standalone), et un lien vers le guide
+ * d'installation en bref (Windows / macOS), et un lien vers le guide
  * complet (modale, avec les dossiers et les menus de chaque DAW).
  */
 export default function PluginCard({
@@ -13,7 +14,7 @@ export default function PluginCard({
   onOpenGuide: (tab: Tab) => void
 }) {
   const [flipped, setFlipped] = useState(false)
-  const [tab, setTab] = useState<Tab>('vst3')
+  const [tab, setTab] = useState<Tab>(detectOs)
   const guide = GUIDES[tab]
   const tilt = useRef<HTMLDivElement>(null)
 
@@ -80,7 +81,7 @@ export default function PluginCard({
               </button>
             </header>
 
-            <div className="hm-flip-tabs" role="group" aria-label="Version">
+            <div className="hm-flip-tabs" role="group" aria-label="System">
               {(Object.keys(GUIDES) as Tab[]).map((t) => (
                 <button
                   key={t}
