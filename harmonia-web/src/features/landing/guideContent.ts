@@ -23,7 +23,13 @@ const INTRO =
 const instruments = (folder: string): Step => ({
   title: 'Add the real instruments',
   text: 'Click “Download the real instruments” (once, 2.9 GB), extract the .zip, and put the “Harmonia Samples” folder in your Music folder. The plugin and the app both find it there.',
-  rows: [['Folder', folder]],
+  rows: [
+    ['Folder', folder],
+    [
+      'Credits',
+      'Salamander Grand Piano by Alexander Holm (CC BY 3.0), VSCO 2 CE (CC0), VCSL (CC0)',
+    ],
+  ],
 })
 
 const open = (app: string): Step => ({

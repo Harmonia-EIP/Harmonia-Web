@@ -149,6 +149,10 @@ describe('InstallGuideModal', () => {
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled()
 
     await user.click(screen.getByRole('tab', { name: 'macOS' }))
+    // Licence du piano : auteur cité là où on le télécharge
+    expect(
+      screen.getByText(/Alexander Holm \(CC BY 3\.0\)/),
+    ).toBeInTheDocument()
     for (let i = 0; i < 3; i++) {
       await user.click(screen.getByRole('button', { name: 'Next' }))
     }
