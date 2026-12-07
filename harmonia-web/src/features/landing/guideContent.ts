@@ -42,7 +42,7 @@ export const GUIDES: Record<Tab, Guide> = {
     steps: [
       {
         title: 'Run the installer',
-        text: 'Click “Download for Windows” at the top of the page, then open HarmoniaSetup.exe (about 1.4 GB: Windows may take a moment to check it). If it shows “Windows protected your PC”:',
+        text: 'Click “Download for Windows” at the top of the page, then open HarmoniaSetup.exe (about 1.3 GB: Windows may take a moment to check it). If it shows “Windows protected your PC”:',
         rows: [['SmartScreen', 'More info > Run anyway']],
       },
       open('Start menu > Harmonia'),
@@ -55,7 +55,7 @@ export const GUIDES: Record<Tab, Guide> = {
     steps: [
       {
         title: 'Open the installer',
-        text: 'Click “Download for macOS” at the top of the page, then open HarmoniaSetup.pkg (about 1.4 GB). It needs macOS 11 or later, on an Intel or Apple Silicon Mac.',
+        text: 'Click “Download for macOS” at the top of the page, then open HarmoniaSetup.pkg (about 1.3 GB). It needs macOS 11 or later, on an Intel or Apple Silicon Mac.',
       },
       {
         title: 'Allow it once',

@@ -49,7 +49,7 @@ export default function DownloadButtons() {
       </a>
 
       <p className="harmonia-download-note">
-        VST3 plugin, standalone app and sound library · about 1.4 GB
+        VST3 plugin, standalone app and sound library · about 1.3 GB
       </p>
     </>
   )

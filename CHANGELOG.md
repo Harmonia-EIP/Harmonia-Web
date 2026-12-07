@@ -3,7 +3,7 @@ All notable changes to the Harmonia website will be documented in this file.
 
 [2.2.0] - Sound library
 Added
-macOS download, next to Windows: one installer per system (`HarmoniaSetup.exe`, `HarmoniaSetup.pkg`, about 1.4 GB), with the VST3 plugin, the standalone app and the sound library that the Harmonia V4 presets use.
+macOS download, next to Windows: one installer per system (`HarmoniaSetup.exe`, `HarmoniaSetup.pkg`, about 1.3 GB), with the VST3 plugin, the standalone app and the sound library that the Harmonia V4 presets use.
 Install guide per system (Windows / macOS) instead of per format, opened on the visitor's one, with the credits and licences of the sounds and a text version in English and French.
 Changed
 The buttons point to the installers of the latest GitHub release of Harmonia-App; the old zips (`Harmonia.vst3.zip`, `Harmonia.exe.zip`) stay published but are no longer linked.
