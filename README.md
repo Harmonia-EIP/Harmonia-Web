@@ -4,7 +4,7 @@ Site vitrine de **Harmonia**, un Epitech Innovation Project : un générateur de
 presets de synthétiseur à partir de texte, grâce à l'IA.
 
 Le site présente le projet, permet de télécharger Harmonia (plugin VST3 et
-application standalone, Windows et macOS) et sa bibliothèque de sons, de créer un compte pour retrouver l'historique
+application standalone, Windows et macOS) avec sa bibliothèque de sons, de créer un compte pour retrouver l'historique
 de ses générations, et d'envoyer du feedback.
 
 - **Production** : https://harmonia-eip.com
@@ -189,8 +189,8 @@ Harmonia-Web/
   `ROUTES` de `lib/api/account.ts`, celles de la communauté dans
   `features/community/api.ts`.
 - **Téléchargements** : les liens sont définis uniquement dans
-  `features/landing/downloads.ts` (installateurs Windows et macOS, sons,
-  guide en texte). Les fichiers ne sont pas dans le dépôt : le CI de
+  `features/landing/downloads.ts` (installateurs Windows et macOS, guide
+  en texte). Les fichiers ne sont pas dans le dépôt : le CI de
   [Harmonia-App](https://github.com/Harmonia-EIP/Harmonia-App) les publie sur le
   VPS (`/var/www/harmonia-downloads`). Publier d'abord la version de l'app, puis
   le site, sinon les nouveaux liens ne mènent à rien.

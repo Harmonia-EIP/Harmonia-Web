@@ -18,19 +18,7 @@ export type Guide = {
 }
 
 const INTRO =
-  'One installer for the VST3 plugin and the standalone app, plus the sound library.'
-
-const library = (folder: string): Step => ({
-  title: 'Add the sound library',
-  text: 'Click “Download the sound library” (once, 2.9 GB), extract the .zip, and put the “Harmonia Samples” folder in your Music folder. The plugin and the app both find it there.',
-  rows: [
-    ['Folder', folder],
-    [
-      'Credits',
-      'Salamander Grand Piano by Alexander Holm (CC BY 3.0), VSCO 2 CE (CC0), VCSL (CC0)',
-    ],
-  ],
-})
+  'One installer for the VST3 plugin, the standalone app and the sound library. Nothing else to copy.'
 
 const open = (app: string): Step => ({
   title: 'Open Harmonia',
@@ -45,7 +33,7 @@ const open = (app: string): Step => ({
 })
 
 const NOTE =
-  'Harmonia works without the sound library, but some Harmonia V4 presets will not sound complete. An older HarmoniaPlugin.vst3 in your VST3 folder? Delete it: it has the same identifier.'
+  'An older HarmoniaPlugin.vst3 in your VST3 folder? Delete it: it has the same identifier. Sound library: Salamander Grand Piano by Alexander Holm (CC BY 3.0), VSCO 2 CE (CC0), VCSL (CC0).'
 
 export const GUIDES: Record<Tab, Guide> = {
   windows: {
@@ -54,10 +42,9 @@ export const GUIDES: Record<Tab, Guide> = {
     steps: [
       {
         title: 'Run the installer',
-        text: 'Click “Download for Windows” at the top of the page, then open HarmoniaSetup.exe. If Windows shows “Windows protected your PC”:',
+        text: 'Click “Download for Windows” at the top of the page, then open HarmoniaSetup.exe (about 3 GB: Windows may take a moment to check it). If it shows “Windows protected your PC”:',
         rows: [['SmartScreen', 'More info > Run anyway']],
       },
-      library('C:\\Users\\<you>\\Music\\Harmonia Samples'),
       open('Start menu > Harmonia'),
     ],
     note: NOTE,
@@ -68,7 +55,7 @@ export const GUIDES: Record<Tab, Guide> = {
     steps: [
       {
         title: 'Open the installer',
-        text: 'Click “Download for macOS” at the top of the page, then open HarmoniaSetup.pkg. It needs macOS 11 or later, on an Intel or Apple Silicon Mac.',
+        text: 'Click “Download for macOS” at the top of the page, then open HarmoniaSetup.pkg (about 3 GB). It needs macOS 11 or later, on an Intel or Apple Silicon Mac.',
       },
       {
         title: 'Allow it once',
@@ -77,7 +64,6 @@ export const GUIDES: Record<Tab, Guide> = {
           ['System Settings', 'Privacy & Security > scroll down > Open Anyway'],
         ],
       },
-      library('/Users/<you>/Music/Harmonia Samples'),
       open('Applications > Harmonia'),
     ],
     note: NOTE,

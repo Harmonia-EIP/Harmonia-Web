@@ -9,7 +9,7 @@ import InstallGuideModal from './InstallGuideModal'
 vi.mock('../../ui/WavesCanvas', () => ({ default: () => null }))
 
 describe('DownloadButtons', () => {
-  it('links to one installer per system and to the sound library', () => {
+  it('links to one installer per system, sound library included', () => {
     render(<DownloadButtons />)
     expect(
       screen.getByRole('link', { name: /download for windows/i }),
@@ -17,13 +17,9 @@ describe('DownloadButtons', () => {
     expect(
       screen.getByRole('link', { name: /download for macos/i }),
     ).toHaveAttribute('href', '/downloads/HarmoniaSetup.pkg')
-    // Le nom du zip devient celui du dossier que le plugin cherche
-    const library = screen.getByRole('link', { name: /sound library/i })
-    expect(library).toHaveAttribute(
-      'href',
-      '/downloads/HarmoniaSamples-1.0.0.zip',
-    )
-    expect(library).toHaveAttribute('download', 'Harmonia Samples.zip')
+    // Un seul téléchargement par système : les sons sont dans l'installateur
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+    expect(screen.getByText(/sound library/i)).toBeInTheDocument()
   })
 })
 
@@ -153,11 +149,11 @@ describe('InstallGuideModal', () => {
     expect(
       screen.getByText(/Alexander Holm \(CC BY 3\.0\)/),
     ).toBeInTheDocument()
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       await user.click(screen.getByRole('button', { name: 'Next' }))
     }
     expect(
-      screen.getByRole('button', { name: 'Go to step 4' }),
+      screen.getByRole('button', { name: 'Go to step 3' }),
     ).toHaveAttribute('aria-current', 'true')
     expect(screen.getByRole('link', { name: /text file/i })).toHaveAttribute(
       'href',
