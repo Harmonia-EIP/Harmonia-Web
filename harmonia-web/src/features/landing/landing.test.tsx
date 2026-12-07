@@ -8,15 +8,19 @@ import InstallGuideModal from './InstallGuideModal'
 // Le canvas animé n'a pas de contexte 2D dans jsdom.
 vi.mock('../../ui/WavesCanvas', () => ({ default: () => null }))
 
+// Suit la dernière release publiée de l'app, sans toucher au site
+const LATEST =
+  'https://github.com/Harmonia-EIP/Harmonia-App/releases/latest/download'
+
 describe('DownloadButtons', () => {
   it('links to one installer per system, sound library included', () => {
     render(<DownloadButtons />)
     expect(
       screen.getByRole('link', { name: /download for windows/i }),
-    ).toHaveAttribute('href', '/downloads/HarmoniaSetup.exe')
+    ).toHaveAttribute('href', `${LATEST}/HarmoniaSetup.exe`)
     expect(
       screen.getByRole('link', { name: /download for macos/i }),
-    ).toHaveAttribute('href', '/downloads/HarmoniaSetup.pkg')
+    ).toHaveAttribute('href', `${LATEST}/HarmoniaSetup.pkg`)
     // Un seul téléchargement par système : les sons sont dans l'installateur
     expect(screen.getAllByRole('link')).toHaveLength(2)
     expect(screen.getByText(/sound library/i)).toBeInTheDocument()
@@ -157,7 +161,7 @@ describe('InstallGuideModal', () => {
     ).toHaveAttribute('aria-current', 'true')
     expect(screen.getByRole('link', { name: /text file/i })).toHaveAttribute(
       'href',
-      '/downloads/HarmoniaReadme.txt',
+      `${LATEST}/HarmoniaReadme.txt`,
     )
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(onClose).toHaveBeenCalled()

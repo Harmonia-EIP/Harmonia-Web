@@ -189,11 +189,10 @@ Harmonia-Web/
   `ROUTES` de `lib/api/account.ts`, celles de la communauté dans
   `features/community/api.ts`.
 - **Téléchargements** : les liens sont définis uniquement dans
-  `features/landing/downloads.ts` (installateurs Windows et macOS, guide
-  en texte). Les fichiers ne sont pas dans le dépôt : le CI de
-  [Harmonia-App](https://github.com/Harmonia-EIP/Harmonia-App) les publie sur le
-  VPS (`/var/www/harmonia-downloads`). Publier d'abord la version de l'app, puis
-  le site, sinon les nouveaux liens ne mènent à rien.
+  `features/landing/downloads.ts` (installateurs Windows et macOS, guide en
+  texte). Ils mènent à la dernière release GitHub de
+  [Harmonia-App](https://github.com/Harmonia-EIP/Harmonia-App/releases), que son CI
+  publie : rien à changer ici pour une nouvelle version.
 
 ### Conventions
 
