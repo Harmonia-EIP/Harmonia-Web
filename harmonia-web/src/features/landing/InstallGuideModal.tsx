@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { detectOs } from '../../lib/platform'
+import { DOWNLOADS } from './downloads'
 import { GUIDES, type Step, type Tab } from './guideContent'
 import './InstallGuideModal.css'
 
 /**
- * Modal du guide d'installation Harmonia (VST3 / Standalone).
+ * Modal du guide d'installation Harmonia (Windows / macOS).
  *
  * Usage :
  *   const [open, setOpen] = useState(false);
@@ -34,8 +36,8 @@ export default function InstallGuideModal(props: Props) {
   return <ModalContent {...props} />
 }
 
-function ModalContent({ onClose, defaultTab = 'vst3' }: Props) {
-  const [tab, setTab] = useState<Tab>(defaultTab)
+function ModalContent({ onClose, defaultTab }: Props) {
+  const [tab, setTab] = useState<Tab>(() => defaultTab ?? detectOs())
   const [step, setStep] = useState(0)
   const [dragX, setDragX] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -220,7 +222,14 @@ function ModalContent({ onClose, defaultTab = 'vst3' }: Props) {
                     ))}
                   </ul>
                 )}
-                {i === total - 1 && <p className="igm-note">{guide.note}</p>}
+                {i === total - 1 && (
+                  <p className="igm-note">
+                    {guide.note}{' '}
+                    <a href={DOWNLOADS.readme} target="_blank" rel="noreferrer">
+                      Guide as a text file (EN / FR)
+                    </a>
+                  </p>
+                )}
               </div>
             ))}
           </div>

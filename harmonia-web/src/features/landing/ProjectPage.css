@@ -475,6 +475,15 @@
   margin-bottom: 30px;
 }
 
+/* Contenu de l'installateur : sa ligne à lui, pas le style des paragraphes du bloc */
+.hm-final-actions .harmonia-download-note {
+  flex: 1 0 100%;
+  max-width: none;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .hm-final-docs {
   display: inline-flex;
   align-items: center;

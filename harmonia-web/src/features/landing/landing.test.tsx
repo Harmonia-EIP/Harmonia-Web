@@ -8,15 +8,22 @@ import InstallGuideModal from './InstallGuideModal'
 // Le canvas animé n'a pas de contexte 2D dans jsdom.
 vi.mock('../../ui/WavesCanvas', () => ({ default: () => null }))
 
+// Suit la dernière release publiée de l'app, sans toucher au site
+const LATEST =
+  'https://github.com/Harmonia-EIP/Harmonia-App/releases/latest/download'
+
 describe('DownloadButtons', () => {
-  it('links to the published archives', () => {
+  it('links to one installer per system, sound library included', () => {
     render(<DownloadButtons />)
     expect(
-      screen.getByRole('link', { name: /download the plugin/i }),
-    ).toHaveAttribute('href', '/downloads/Harmonia.vst3.zip')
+      screen.getByRole('link', { name: /download for windows/i }),
+    ).toHaveAttribute('href', `${LATEST}/HarmoniaSetup.exe`)
     expect(
-      screen.getByRole('link', { name: /download standalone/i }),
-    ).toHaveAttribute('href', '/downloads/Harmonia.exe.zip')
+      screen.getByRole('link', { name: /download for macos/i }),
+    ).toHaveAttribute('href', `${LATEST}/HarmoniaSetup.pkg`)
+    // Un seul téléchargement par système : les sons sont dans l'installateur
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+    expect(screen.getByText(/sound library/i)).toBeInTheDocument()
   })
 })
 
@@ -141,13 +148,21 @@ describe('InstallGuideModal', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled()
 
-    await user.click(screen.getByRole('tab', { name: 'Standalone' }))
+    await user.click(screen.getByRole('tab', { name: 'macOS' }))
+    // Licence du piano : auteur cité là où on le télécharge
+    expect(
+      screen.getByText(/Alexander Holm \(CC BY 3\.0\)/),
+    ).toBeInTheDocument()
     for (let i = 0; i < 2; i++) {
       await user.click(screen.getByRole('button', { name: 'Next' }))
     }
     expect(
       screen.getByRole('button', { name: 'Go to step 3' }),
     ).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('link', { name: /text file/i })).toHaveAttribute(
+      'href',
+      `${LATEST}/HarmoniaReadme.txt`,
+    )
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(onClose).toHaveBeenCalled()
   })
@@ -174,19 +189,16 @@ describe('Landing', () => {
       screen.getByRole('button', { name: 'Show the user guide' }),
     )
     expect(guide).toHaveAttribute('aria-hidden', 'false')
-    expect(
-      within(guide).getByText('Copy the .vst3 to your VST3 folder'),
-    ).toBeInTheDocument()
+    // jsdom n'est pas un Mac : le guide s'ouvre sur Windows
+    expect(within(guide).getByText('Run the installer')).toBeInTheDocument()
 
-    await user.click(within(guide).getByRole('button', { name: 'Standalone' }))
-    expect(within(guide).getByText('Run Harmonia.exe')).toBeInTheDocument()
+    await user.click(within(guide).getByRole('button', { name: 'macOS' }))
+    expect(within(guide).getByText('Allow it once')).toBeInTheDocument()
 
     // le guide complet s'ouvre sur la version choisie
     await user.click(within(guide).getByRole('button', { name: /full guide/i }))
     const modal = await screen.findByRole('dialog')
-    expect(
-      within(modal).getByText(/standalone app, no DAW needed/i),
-    ).toBeInTheDocument()
+    expect(within(modal).getByText('Open the installer')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
     await user.click(
