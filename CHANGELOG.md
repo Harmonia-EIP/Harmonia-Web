@@ -1,5 +1,15 @@
-CHANGELOG.md 📜 - 04/12/2026
+CHANGELOG.md 📜 - 07/12/2026
 All notable changes to the Harmonia website will be documented in this file.
+
+[2.2.0] - Real instruments
+Added
+macOS download, next to Windows: one installer per system (`HarmoniaSetup.exe`, `HarmoniaSetup.pkg`), each with the VST3 plugin and the standalone app in the same version.
+Download of the recorded instruments (2.9 GB, once, the same for both systems) that the Harmonia V4 presets play.
+Install guide per system (Windows / macOS) instead of per format, opened on the visitor's one, with the instruments step and a text version in English and French.
+Changed
+The buttons point to the installers; the old zips (`Harmonia.vst3.zip`, `Harmonia.exe.zip`) stay published but are no longer linked.
+Tests
+Download links, system detection and the new guide.
 
 [2.1.0] - Cassettes
 Added

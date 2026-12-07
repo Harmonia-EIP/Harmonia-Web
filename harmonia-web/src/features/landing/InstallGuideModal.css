@@ -258,6 +258,10 @@
   color: rgba(233, 236, 243, 0.82);
 }
 
+.igm-note a {
+  color: var(--hm-blue);
+}
+
 /* ── Pied : précédent, points, suivant ───────────────────── */
 .igm-foot {
   display: flex;

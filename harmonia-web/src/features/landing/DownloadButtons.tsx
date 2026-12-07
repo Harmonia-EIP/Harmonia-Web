@@ -1,10 +1,5 @@
-import { ArrowUpRight, Download } from 'lucide-react'
-
-/** Liens de téléchargement : source unique pour la landing et la page projet. */
-const DOWNLOADS = {
-  plugin: '/downloads/Harmonia.vst3.zip',
-  standalone: '/downloads/Harmonia.exe.zip',
-} as const
+import { Apple, ArrowUpRight, Piano } from 'lucide-react'
+import { DOWNLOADS } from './downloads'
 
 function WindowsLogoIcon({ size = 16 }: { size?: number }) {
   return (
@@ -23,14 +18,29 @@ function WindowsLogoIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-/** Boutons "Download the plugin" + "Download standalone" (à placer dans un conteneur flex). */
+/**
+ * Boutons de téléchargement (à placer dans un conteneur flex ou grid) : un
+ * installateur par système, qui pose le plugin VST3 et l'app standalone dans la
+ * même version, et les instruments enregistrés, communs aux deux systèmes.
+ */
 export default function DownloadButtons() {
   return (
     <>
-      <a href={DOWNLOADS.plugin} className="harmonia-btn" download>
+      <a href={DOWNLOADS.windows} className="harmonia-btn" download>
         <span className="harmonia-btn-glow" aria-hidden="true" />
-        <Download size={16} strokeWidth={2} />
-        <span>Download the plugin</span>
+        <WindowsLogoIcon size={16} />
+        <span>Download for Windows</span>
+        <ArrowUpRight
+          size={16}
+          strokeWidth={2}
+          className="harmonia-btn-arrow"
+        />
+      </a>
+
+      <a href={DOWNLOADS.macos} className="harmonia-btn" download>
+        <span className="harmonia-btn-glow" aria-hidden="true" />
+        <Apple size={16} strokeWidth={2} />
+        <span>Download for macOS</span>
         <ArrowUpRight
           size={16}
           strokeWidth={2}
@@ -39,18 +49,12 @@ export default function DownloadButtons() {
       </a>
 
       <a
-        href={DOWNLOADS.standalone}
-        className="harmonia-btn harmonia-btn--standalone"
-        download
+        href={DOWNLOADS.instruments}
+        className="harmonia-btn-ghost harmonia-btn-instruments"
+        download="Harmonia Samples.zip"
       >
-        <span className="harmonia-btn-glow" aria-hidden="true" />
-        <WindowsLogoIcon size={16} />
-        <span>Download standalone</span>
-        <ArrowUpRight
-          size={16}
-          strokeWidth={2}
-          className="harmonia-btn-arrow"
-        />
+        <Piano size={16} strokeWidth={2} />
+        <span>Download the real instruments (2.9 GB)</span>
       </a>
     </>
   )
