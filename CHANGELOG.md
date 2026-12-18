@@ -1,6 +1,13 @@
 CHANGELOG.md 📜 - 07/12/2026
 All notable changes to the Harmonia website will be documented in this file.
 
+[2.3.0] - Metrics
+Added
+`/metrics`: the four released AI models measured on the same 383 prompts (closeness to real recordings, match with the text, speed, memory), the blind listening rounds, five prompts to hear with each model, what V4 learned from, the tests of each repository, and the response time of the API and the latest plugin version read live. Linked from the home and project pages, loaded only when opened.
+Its figures live in one file, `src/features/metrics/metrics.json`, written with the clips of `public/metrics-audio/` by `HARMONIA/scripts/metrics/export_metrics.py` in Harmonia-AI: run it again rather than editing them.
+Tests
+Address of the page, consistency of the figures, chart layout, sound selection, clips and live values.
+
 [2.2.0] - Sound library
 Added
 macOS download, next to Windows: one installer per system (`HarmoniaSetup.exe`, `HarmoniaSetup.pkg`, about 1.3 GB), with the VST3 plugin, the standalone app and the sound library that the Harmonia V4 presets use.
