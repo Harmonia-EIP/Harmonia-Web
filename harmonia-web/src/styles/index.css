@@ -36,6 +36,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Page /metrics : fond clair dès le premier affichage */
+body.mx-body {
+  background: #e9ecef;
+}
+
 /* Info-bulle (useTip) : rendue dans <body>, en position fixe au-dessus de
    l'élément survolé (ou en dessous s'il est trop près du haut). */
 .hm-tip {

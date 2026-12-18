@@ -5,10 +5,9 @@
  *
  * URL de l'API : variable d'env VITE_API_URL (ex. https://api.mon-domaine.com).
  */
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(
-  /\/+$/,
-  '',
-)
+export const API_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:8000'
+).replace(/\/+$/, '')
 
 export class ApiError extends Error {
   status: number
@@ -138,13 +137,15 @@ export async function request<T>(
 
   let res: Response
   try {
-    res = await fetch(BASE + path, { method, headers, body })
+    res = await fetch(API_URL + path, { method, headers, body })
   } catch {
     // Réseau coupé, API éteinte, ou blocage CORS : le détail est dans la console.
-    console.error(`[api] ${method} ${BASE}${path} a échoué (réseau / CORS ?)`)
+    console.error(
+      `[api] ${method} ${API_URL}${path} a échoué (réseau / CORS ?)`,
+    )
     throw new ApiError(
       0,
-      `Cannot reach the server (${BASE}). Check your connection or the API URL.`,
+      `Cannot reach the server (${API_URL}). Check your connection or the API URL.`,
     )
   }
 
