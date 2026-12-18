@@ -1,6 +1,10 @@
 CHANGELOG.md 📜 - 07/12/2026
 All notable changes to the Harmonia website will be documented in this file.
 
+[2.3.1] - Metrics link
+Fixed
+The "Open the metrics page" button of the project page opens `/metrics` instead of the old dashboard, and the text beside it describes what that page shows.
+
 [2.3.0] - Metrics
 Added
 `/metrics`: the four released AI models measured on the same 383 prompts (closeness to real recordings, match with the text, speed, memory), the blind listening rounds, five prompts to hear with each model, what V4 learned from, the tests of each repository, and the response time of the API and the latest plugin version read live. Linked from the home and project pages, loaded only when opened.
