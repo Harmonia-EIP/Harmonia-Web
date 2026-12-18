@@ -19,8 +19,6 @@ import { BackButton } from '../../ui/PageFrame'
 import DownloadButtons from './DownloadButtons'
 import './ProjectPage.css'
 
-const METRICS_URL = 'https://harmonia.mcoet.com/#overview'
-
 type Props = {
   onNavigateHome: () => void
   onOpenFeedback: () => void
@@ -205,23 +203,18 @@ export default function ProjectPage({ onNavigateHome, onOpenFeedback }: Props) {
             <div className="hm-metrics-text">
               <div className="hm-metrics-eyebrow">
                 <Activity size={14} strokeWidth={2} />
-                Live metrics
+                Metrics
               </div>
               <h2 className="hm-metrics-heading">
                 Watch the project in numbers
               </h2>
               <p className="hm-metrics-desc">
-                Adoption, generations, model performance and system health — all
-                of it is tracked on a dedicated metrics dashboard, updated in
-                real time.
+                Every released AI model measured on the same 383 prompts: how
+                close it gets to real recordings, how fast it answers, and where
+                it still fails.
               </p>
             </div>
-            <a
-              href={METRICS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hm-metrics-btn"
-            >
+            <a href="/metrics" className="hm-metrics-btn">
               <BarChart3 size={22} strokeWidth={2} />
               <span>Open the metrics page</span>
               <ArrowUpRight size={20} strokeWidth={2} />

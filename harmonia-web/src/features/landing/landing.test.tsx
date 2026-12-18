@@ -5,6 +5,7 @@ import App from '../../app/App'
 import DownloadButtons from './DownloadButtons'
 import FeedbackModal from './FeedbackModal'
 import InstallGuideModal from './InstallGuideModal'
+import ProjectPage from './ProjectPage'
 // Le canvas animé n'a pas de contexte 2D dans jsdom.
 vi.mock('../../ui/WavesCanvas', () => ({ default: () => null }))
 
@@ -24,6 +25,15 @@ describe('DownloadButtons', () => {
     // Un seul téléchargement par système : les sons sont dans l'installateur
     expect(screen.getAllByRole('link')).toHaveLength(2)
     expect(screen.getByText(/sound library/i)).toBeInTheDocument()
+  })
+})
+
+describe('ProjectPage', () => {
+  it('opens the metrics page of this site', () => {
+    render(<ProjectPage onNavigateHome={() => {}} onOpenFeedback={() => {}} />)
+    expect(
+      screen.getByRole('link', { name: 'Open the metrics page' }),
+    ).toHaveAttribute('href', '/metrics')
   })
 })
 
