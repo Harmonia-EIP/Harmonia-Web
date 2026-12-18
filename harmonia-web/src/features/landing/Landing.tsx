@@ -165,7 +165,10 @@ export default function Landing({
 
           <div className="harmonia-warning">
             <span className="harmonia-warning-icon">⚠</span>
-            V2.1 Beta · Still evolving — models and results keep improving
+            V2.1 Beta · Still evolving — models and results keep improving{' '}
+            <a className="harmonia-warning-link" href="/metrics">
+              See the metrics
+            </a>
           </div>
         </section>
 

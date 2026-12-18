@@ -385,6 +385,9 @@ export default function ProjectPage({ onNavigateHome, onOpenFeedback }: Props) {
 
         <footer className="hm-project-footer">
           <span>Harmonia — Epitech Innovation Project</span>
+          <a className="harmonia-nav-link" href="/metrics">
+            Metrics
+          </a>
           <span className="harmonia-version-badge">V2.1 BETA</span>
         </footer>
       </div>
