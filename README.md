@@ -267,3 +267,9 @@ Règles :
 ## Contact
 
 harmoniaeip@gmail.com
+
+## License
+
+Harmonia is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE): you may use, modify and share it for noncommercial purposes (personal use, study, research, teaching). Commercial use is reserved to the Harmonia team; contact harmoniaeip@gmail.com for a commercial license.
+
+This is a source-available license, not an OSI-approved open source one.
