@@ -38,8 +38,11 @@ Toutes les commandes se lancent depuis le dossier `harmonia-web/`.
 | `npm run format`       | Formate tout le code avec Prettier                        |
 | `npm run format:check` | Vérifie le formatage sans rien modifier (utilisé en CI)   |
 | `npm run typecheck`    | Vérification TypeScript seule                             |
+| `npm test`             | Lance les tests une fois                                  |
+| `npm run test:watch`   | Relance les tests à chaque modification                   |
+| `npm run coverage`     | Tests avec la couverture et son seuil minimal             |
 
-Avant de pousser, lance `npm run lint && npm run format:check && npm test && npm run build` :
+Avant de pousser, lance `npm run lint && npm run format:check && npm run coverage && npm run build` :
 c'est ce que vérifie la CI.
 
 > **Windows** : si `format:check` signale des fichiers que tu n'as pas touchés,
@@ -75,7 +78,11 @@ quel hébergeur, sans configuration serveur.
 | `#/account`  | `AccountPage`  | Profil, statistiques et sections (`?section=`, voir plus bas)               |
 | `#/settings` | `SettingsPage` | Profil, e-mail, mot de passe, couleurs du plugin, info-bulles (`?tab=`)     |
 
-La partie communautaire (`src/community/`) est chargée à la demande dans un
+La page des métriques est à part : `/metrics` est une vraie adresse, sans `#`, choisie dans
+`app/Root.tsx` et chargée seulement quand on l'ouvre. Elle présente les mesures des modèles
+d'IA, avec des extraits à écouter. En production : https://harmonia-eip.com/metrics.
+
+La partie communautaire (`src/features/community/`) est chargée à la demande dans un
 bundle séparé. Elle utilise les routes `/presets`, `/library`, `/comments`,
 `/friends` et `/notifications` du backend (voir le Swagger `/docs`). Les messages
 d'erreur sont choisis d'après `error_code` (`lib/errors.ts`), jamais
@@ -134,6 +141,7 @@ Harmonia-Web/
     └── src/
         ├── main.tsx            Montage React + import des styles globaux
         ├── app/
+        │   ├── Root.tsx        Choisit entre le site et la page /metrics
         │   └── App.tsx         Routeur par hash, session, modales, boutons fixes
         ├── lib/                Code sans React
         │   ├── api/client.ts   request(), ApiError, gestion de session expirée
@@ -160,6 +168,7 @@ Harmonia-Web/
         │   ├── landing/        Accueil, page projet, téléchargements, feedback, guide d'installation
         │   ├── auth/           AuthModal, useAuth (session en localStorage)
         │   ├── account/        Page compte (hub) et section History
+        │   ├── metrics/        Page /metrics : mesures des modèles (metrics.json) et extraits
         │   ├── settings/       Réglages : formulaires du compte, couleurs, info-bulles
         │   └── community/      Partie communautaire (F21–F34)
         │       ├── api.ts, format.ts, session.ts, presetFile.ts (export JSON du plugin)
@@ -225,6 +234,7 @@ rendu d'une page ou d'une section) dans `src/test/community.tsx`.
 | `features/landing/landing.test.tsx`             | Feedback, téléchargements, guide d'installation                   |
 | `features/auth/*.test.ts(x)`                    | Connexion / inscription, session et expiration                    |
 | `features/account/*.test.ts(x)`                 | Dates, statistiques, historique et sauvegarde en preset           |
+| `features/metrics/metrics.test.tsx`             | Page des métriques                                                |
 | `features/settings/*.test.tsx`                  | Formulaires profil / e-mail / mot de passe, couleurs, info-bulles |
 | `features/community/logic.test.ts`              | Notifications, client API communauté                              |
 | `features/community/presetFile.test.ts`         | Export JSON au format du plugin                                   |
@@ -258,11 +268,13 @@ Règles :
   d'origine).
 - Messages de commit : `[ADD]`, `[FIX]`, `[UPDATE]`, `[REFACTOR]`…
 
+Pour contribuer depuis l'extérieur de l'équipe, voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Dépôts liés
 
 - [Harmonia-App](https://github.com/Harmonia-EIP/Harmonia-App) : synthétiseur JUCE (standalone et VST3, C++17)
 - [Harmonia-AI](https://github.com/Harmonia-EIP/Harmonia-AI) : pipeline de machine learning texte → preset (Python)
-- [Harmonia-Backend](https://github.com/Harmonia-EIP/Harmonia-Backend) : API d'authentification et des utilisateurs (FastAPI)
+- [Harmonia-Backend](https://github.com/Harmonia-EIP/Harmonia-Backend) : API des comptes, des presets et de la communauté, lien avec l'IA (FastAPI)
 
 ## Contact
 
