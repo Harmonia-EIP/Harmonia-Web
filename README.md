@@ -258,6 +258,8 @@ Règles :
   d'origine).
 - Messages de commit : `[ADD]`, `[FIX]`, `[UPDATE]`, `[REFACTOR]`…
 
+Pour contribuer depuis l'extérieur de l'équipe, voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Dépôts liés
 
 - [Harmonia-App](https://github.com/Harmonia-EIP/Harmonia-App) : synthétiseur JUCE (standalone et VST3, C++17)
